@@ -195,7 +195,10 @@ textarea.tin{resize:none;overflow:hidden;line-height:1.5;display:block;min-heigh
 .uses::before{content:"用途"!important}
 .uses button.on{border-color:var(--in);color:var(--in);font-weight:500}
 .uses button.on[data-u="生意"]{border-color:#3d8bfd;color:#3d8bfd}
-#uFilter{margin-top:6px}
+#uFilter{margin-top:0;flex:none}
+/* 明细：用途后面的搜索框，输入就过滤，不会超出屏幕 */
+.lfrow{display:flex;gap:8px;align-items:center;margin-top:6px;max-width:100%}
+#lSearch{flex:1 1 auto;min-width:0;max-width:200px;height:34px;font-size:16px;font-family:inherit;padding:4px 10px;border-radius:17px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .usum{font-size:14px;color:var(--mute);margin-top:8px}
 .item p .tag{margin-right:6px}
 .note{font-size:13px;color:var(--mute);text-align:center;padding:22px 0 calc(28px + env(safe-area-inset-bottom,0px))}
@@ -207,6 +210,27 @@ textarea.tin{resize:none;overflow:hidden;line-height:1.5;display:block;min-heigh
 .fstat span.bad{color:var(--out)}
 #fBox .act.go{margin:0 0 10px}
 #fBox .cancel{margin-top:6px}
+#tCats button,#tPin{flex:none}
+.chips button.cp{color:var(--out);border-color:var(--out);margin-left:auto}
+.chips button.cp.on{background:var(--out);color:#fff}
+.tag.cpin{background:var(--out);color:#fff}
+.titem.pin{background:color-mix(in srgb,var(--out) 6%,transparent)}
+/* 待办底色：浅色和深色各五种 */
+.tcol{padding:4px 3px}
+.tcol::before{content:"底色"!important}
+.tcol button.sw{width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;border:1px solid var(--line)}
+.tcol button.on{outline:2px solid var(--ink);outline-offset:2px;border-color:var(--line);color:var(--ink);font-weight:500}
+.tc-ly{background:light-dark(#fff3b0,#4a4220)!important}.tc-dy{background:#a8690a!important}
+.tc-lb{background:light-dark(#d9e8ff,#1f3550)!important}.tc-db{background:#2f6fd6!important}
+.tc-lg{background:light-dark(#d5f2de,#1e3d2c)!important}.tc-dg{background:#2e8b57!important}
+.tc-lp{background:light-dark(#ffdde7,#4a2633)!important}.tc-dp{background:#c93a6e!important}
+.tc-lv{background:light-dark(#e8dfff,#33284d)!important}.tc-dv{background:#7a52c7!important}
+.titem.tcd{padding:12px 10px;border-radius:12px;border-bottom:0;margin:6px 0}
+.titem.tcd.sel{outline:2px solid var(--out);outline-offset:-2px}
+.titem.dk p,.titem.dk .tdt,.titem.dk .tdt.due,.titem.dk .dat,.titem.dk.done p,.titem.dk.done .tdt{color:#fff}
+.titem.dk .tag{background:rgba(255,255,255,.24)!important;color:#fff!important}
+.titem.dk .chk{border-color:#fff}
+.titem.dk .tdel:not(.arm){color:#fff;border-color:rgba(255,255,255,.6)}
 </style>
 
 <div class="wrap">
@@ -239,7 +263,7 @@ textarea.tin{resize:none;overflow:hidden;line-height:1.5;display:block;min-heigh
     </form>
 
     <h2>明细 <span class="lcnt" id="lCount"></span></h2>
-    <div class="chips sm" id="uFilter"></div>
+    <div class="lfrow"><div class="chips sm" id="uFilter"></div><input id="lSearch" type="search" placeholder="搜索明细" aria-label="搜索明细" autocomplete="off" enterkeyhint="search"></div>
     <div class="usum" id="uSum" hidden></div>
     <div id="list"></div>
     <button type="button" class="fbar" id="fBar" hidden></button>
@@ -331,7 +355,8 @@ textarea.tin{resize:none;overflow:hidden;line-height:1.5;display:block;min-heigh
   <header class="top pad"><h1 class="th">待办</h1><div class="lab" id="todoSum">还没有待办</div></header>
   <div class="pad">
    <form class="card" id="tf">
-    <div class="chips topc" id="tCats"></div>
+    <div class="chips topc"><span id="tCats" style="display:contents"></span><button type="button" id="tPin" class="cp">置顶</button></div>
+    <div class="pays tcol" id="tCol"></div>
     <textarea id="tText" class="tin" rows="1" placeholder="要做什么，或者记一句…（可以换行）" aria-label="内容"></textarea>
     <div class="trow"><input id="tDate" type="date" aria-label="日期（可不填）"><input id="tTime" type="time" aria-label="时间（可不填）"><button class="save inc tadd" id="tAdd">添加</button><button class="save inc tadd" id="tSaveEdit" hidden>保存</button><button type="button" class="cancel tc" id="tCancel" hidden>取消</button></div>
     <div class="err" id="tErr" hidden>请先写点内容</div>
@@ -425,8 +450,14 @@ function switchType(t){if(editId){use="家用";uses();$("amt").value="";$("memo"
 $("tOut").onclick=()=>switchType("out");$("tIn").onclick=()=>switchType("in");
 $("amt").oninput=e=>{e.target.value=e.target.value.replace(/[^\d]/g,"").slice(0,9)};
 $("f").onsubmit=e=>{e.preventDefault();const a=+$("amt").value;if(!a){$("err").hidden=false;return}$("err").hidden=true;
+  const old=editId?data.find(x=>x.id===editId):null;
   const rec={id:editId||newId(),date:$("date").value||iso(today),type,cat,amt:a,memo:$("memo").value.trim(),shop:type==="out"?$("shop").value.trim():"",pay:type==="out"?pay:"",use,time:timeEdited&&$("time").value?$("time").value:hm(new Date())};
+  /* 生意的支出：同时记一笔一模一样的家用，之后改和删都是各管各的 */
+  let mate=null;
+  if(old&&old.pair)rec.pair=old.pair;
+  else if(rec.type==="out"&&rec.use==="生意"&&(!old||old.use!=="生意")){const pid=newId();rec.pair=pid;mate=Object.assign({},rec,{id:pid,use:"家用",pair:rec.id})}
   if(editId)data=data.map(x=>x.id===editId?rec:x);else data.push(rec);
+  if(mate){data=data.some(x=>x.id===mate.id)?data.map(x=>x.id===mate.id?mate:x):data.concat(mate);save(mate)}
   save(rec);
   timeEdited=false;$("time").value=hm(new Date());
   const d=$("date").value.split("-");if(d.length===3)ym=[+d[0],+d[1]-1];
@@ -460,7 +491,8 @@ $("list").onclick=e=>{const b=e.target.closest("button[data-del]");
 function render(){
   const key=`${ym[0]}-${pad(ym[1]+1)}`;$("mtitle").textContent=`${ym[0]}年${ym[1]+1}月`;
   const rows=data.filter(r=>r.date.startsWith(key));
-  const out=rows.filter(r=>r.type==="out"),inc=rows.filter(r=>r.type==="in");
+  /* 生意的支出不算进支出统计（同时记的那笔家用会算） */
+  const out=rows.filter(r=>r.type==="out"&&r.use!=="生意"),inc=rows.filter(r=>r.type==="in");
   const so=out.reduce((s,r)=>s+r.amt,0),si=inc.reduce((s,r)=>s+r.amt,0);
   const isNow=ym[0]===today.getFullYear()&&ym[1]===today.getMonth();
   const days=isNow?today.getDate():new Date(ym[0],ym[1]+1,0).getDate();
@@ -469,18 +501,19 @@ function render(){
   const cats=Object.entries(by).sort((a,b)=>b[1]-a[1]);
   $("strip").innerHTML=cats.map(([c,v])=>`<i style="width:${v/so*100}%;background:${color("out",c)};border-right:2px solid var(--band)"></i>`).join("");
   $("legend").innerHTML=cats.length?cats.map(([c,v])=>`<span><i style="background:${color("out",c)}"></i>${c} ${v<1000?"0":(Math.floor(v/1000)/10).toFixed(1)}万</span>`).join(""):"<span>本月还没有支出</span>";
-  const lrows=uFil==="全部"?rows:rows.filter(r=>(r.use||"家用")===uFil);
+  const lq=$("lSearch").value.trim().toLowerCase();
+  const lrows=rows.filter(r=>(uFil==="全部"||(r.use||"家用")===uFil)&&(!lq||[r.memo,r.shop,r.cat,r.pay,r.use||"家用",r.amt,yen(r.amt),r.date,r.type==="in"?"收入":"支出"].join(" ").toLowerCase().includes(lq)));
   uFR();$("lCount").textContent=`${lrows.length} 笔`;
-  if(uFil==="全部")$("uSum").hidden=true;
+  if(uFil==="全部"&&!lq)$("uSum").hidden=true;
   else{const lo=lrows.filter(r=>r.type==="out").reduce((s,r)=>s+r.amt,0),li=lrows.filter(r=>r.type==="in").reduce((s,r)=>s+r.amt,0);
-    $("uSum").textContent=`本月${uFil}：支出 ${yen(lo)}　收入 ${yen(li)}`;$("uSum").hidden=false}
+    $("uSum").textContent=`本月${uFil==="全部"?"":uFil}${lq?"搜到的":""}：支出 ${yen(lo)}　收入 ${yen(li)}`;$("uSum").hidden=false}
   const groups={};lrows.forEach(r=>(groups[r.date]=groups[r.date]||[]).push(r));
   const wk="日一二三四五六";
   $("list").innerHTML=Object.keys(groups).sort().reverse().map(d=>{
     const g=groups[d].sort((a,b)=>(b.time||"").localeCompare(a.time||"")),[y,m,dd]=d.split("-").map(Number),w=wk[new Date(y,m-1,dd).getDay()];
-    const dOut=g.filter(r=>r.type==="out").reduce((s,r)=>s+r.amt,0);
+    const dOut=g.filter(r=>r.type==="out"&&(uFil==="生意"||r.use!=="生意")).reduce((s,r)=>s+r.amt,0);
     return `<div class="day"><span>${m}月${dd}日 周${w}</span><span>支出 ${yen(dOut)}</span></div>`+g.map(r=>`<div class="item${r.id===editId?" sel":""}" data-id="${esc(r.id)}"><div class="ico" style="background:${color(r.type,r.cat)}">${esc(r.cat[0])}</div><div><p>${r.use==="生意"?'<span class="tag cw">生意</span>':""}${esc(r.shop||r.cat)}${r.shop?`<em>${esc(r.cat)}</em>`:""}</p><small>${esc([r.time,r.pay,r.memo].filter(Boolean).join(" · ")||"—")}</small></div><div class="amtcol"><b class="${r.type==="in"?"i":"o"}">${r.type==="in"?"+":"-"}${yen(r.amt)}</b><button type="button" data-del="${esc(r.id)}">删除</button></div></div>`).join("")
-  }).join("")||`<div class="day"><span>这个月还没有记录</span></div>`;
+  }).join("")||`<div class="day"><span>${lq||uFil!=="全部"?"这个月没有找到":"这个月还没有记录"}</span></div>`;
   shops();if(!$("search").hidden)sRender();
 }
 /* 自动保存：记一笔就存进 Claude 账号（每人私有），同时在手机里留一份 */
@@ -488,7 +521,14 @@ function setNote(t){$("note").textContent=t}
 function save(r){lsSave();if(col)col.doc(r.id).set(r).catch(e=>setNote(e&&e.code==="quota_exceeded"?"账号里存满了，这一笔先存在这台手机上":"这一笔暂时没存进账号，已先存在这台手机上"))}
 function remove(id){lsSave();if(col)col.doc(id).delete().catch(()=>setNote("删除暂时没同步到账号，稍后再试"))}
 /* 设置页：导出 / 导入 CSV */
-function view(v){$("main").hidden=v!=="main";$("settings").hidden=v!=="settings";$("search").hidden=v!=="search";$("todo").hidden=v!=="todo";$("memoPage").hidden=v!=="memo";$("tabC").classList.toggle("on",v==="memo");$("tabs").hidden=v==="settings"||v==="search";$("tabA").classList.toggle("on",v==="main");$("tabB").classList.toggle("on",v==="todo");window.scrollTo(0,0)}
+/* 搜索时页面不变短，画面停在原来的位置，不会跳回顶部 */
+var posLock=null;
+function keepPos(inp,fn){inp.oninput=()=>{const y=window.scrollY,q=inp.value.trim();
+  if(q&&posLock!==inp){document.body.style.minHeight=document.documentElement.scrollHeight+"px";posLock=inp}
+  fn();
+  if(!q&&posLock===inp){document.body.style.minHeight="";posLock=null}
+  if(window.scrollY!==y)window.scrollTo(0,y)}}
+function view(v){document.body.style.minHeight="";posLock=null;$("main").hidden=v!=="main";$("settings").hidden=v!=="settings";$("search").hidden=v!=="search";$("todo").hidden=v!=="todo";$("memoPage").hidden=v!=="memo";$("tabC").classList.toggle("on",v==="memo");$("tabs").hidden=v==="settings"||v==="search";$("tabA").classList.toggle("on",v==="main");$("tabB").classList.toggle("on",v==="todo");window.scrollTo(0,0)}
 function showSettings(on){view(on?"settings":"main");if(on)$("budIn").value=budget||""}
 $("gear").onclick=()=>showSettings(true);
 $("back").onclick=()=>showSettings(false);
@@ -576,17 +616,17 @@ function tRender(){
   const tq=$("tSearch").value.trim().toLowerCase();
   const vis=todos.filter(t=>(tFil==="全部"||(t.cat||"其他")===tFil)&&(!tq||String(t.text).toLowerCase().includes(tq)));
   const open=vis.filter(t=>!t.done).sort((a,b)=>((a.date||"9999")+(a.time||"99:99")+(a.at||"")).localeCompare((b.date||"9999")+(b.time||"99:99")+(b.at||"")));
-  const done=vis.filter(t=>t.done).sort((a,b)=>(b.doneAt||"").localeCompare(a.doneAt||""));
+  const done=vis.filter(t=>t.done).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||(b.doneAt||"").localeCompare(a.doneAt||""));
   const t0=new Date();t0.setHours(0,0,0,0);
   /* 15天以内（含过期和没写日期的）算近期，超过15天的放到“以后” */
   const isFar=t=>{if(!t.date)return false;const[y,m,dd]=t.date.split("-").map(Number);return (new Date(y,m-1,dd)-t0)/864e5>7};
-  const near=open.filter(t=>!isFar(t)),later=open.filter(isFar);
+  const pins=open.filter(t=>t.pin),near=open.filter(t=>!t.pin&&!isFar(t)),later=open.filter(t=>!t.pin&&isFar(t));
   const row=(t,grp)=>{let lab="",due=false,late=false;
     if(t.date){const[y,m,dd]=t.date.split("-").map(Number);const diff=Math.round((new Date(y,m-1,dd)-t0)/864e5);
       lab=diff===0?"今天":diff===1?"明天":diff===-1?"昨天":`${m}月${dd}日`;
       if(!t.done&&diff<=0){due=true;if(diff<0)late=true}}
     const when=[grp?"":lab,t.time||""].filter(Boolean).join(" ")+(late?" 过期了":"");
-    return `<div class="titem${t.done?" done":""}${t.id===tEdit?" sel":""}" data-tid="${esc(t.id)}"><button type="button" class="chk${t.done?" on":""}" data-t="${esc(t.id)}" aria-label="${t.done?"标为没做":"标为完成"}"></button><div><p>${t.cat?`<span class="tag ${tcls(t.cat)}">${esc(t.cat)}</span>`:""}${when?`<span class="tdt${due?" due":""}">${esc(when)}</span>`:""}${esc(t.text)}${t.done&&t.doneAt?`<span class="dat">（完成 ${esc(fmtDone(t.doneAt))}）</span>`:""}</p></div><button type="button" class="tdel" data-tdel="${esc(t.id)}">删除</button></div>`};
+    return `<div class="titem${t.done?" done":""}${t.pin&&!t.done?" pin":""}${tcCls(t.color)}${t.id===tEdit?" sel":""}" data-tid="${esc(t.id)}"><button type="button" class="chk${t.done?" on":""}" data-t="${esc(t.id)}" aria-label="${t.done?"标为没做":"标为完成"}"></button><div><p>${t.pin?'<span class="tag cpin">置顶</span>':""}${t.cat?`<span class="tag ${tcls(t.cat)}">${esc(t.cat)}</span>`:""}${when?`<span class="tdt${due?" due":""}">${esc(when)}</span>`:""}${esc(t.text)}${t.done&&t.doneAt?`<span class="dat">（完成 ${esc(fmtDone(t.doneAt))}）</span>`:""}</p></div><button type="button" class="tdel" data-tdel="${esc(t.id)}">删除</button></div>`};
   /* 近期按天分组，跟记账明细一样 */
   const wk="日一二三四五六",gs={};near.forEach(t=>(gs[t.date||"~"]=gs[t.date||"~"]||[]).push(t));
   const nearHtml=Object.keys(gs).sort().map(d=>{const g=gs[d];let h,late=false;
@@ -594,23 +634,35 @@ function tRender(){
     else{const[y,m,dd]=d.split("-").map(Number);const diff=Math.round((new Date(y,m-1,dd)-t0)/864e5);late=diff<0;
       h=`${m}月${dd}日 周${wk[new Date(y,m-1,dd).getDay()]}`+(diff===0?" · 今天":diff===1?" · 明天":diff<0?" · 过期":"")}
     return `<details class="dg" data-d="${d}"${tClosed.has(d)?"":" open"}><summary class="day${late?" late":""}"><span>${h}</span><span>${g.length} 件</span></summary>`+g.map(t=>row(t,true)).join("")+`</details>`}).join("");
-  $("tList").innerHTML=near.length?nearHtml:`<div class="day"><span>${later.length?"7天内没有要做的事":"没有要做的事"}</span></div>`;
+  const pinHtml=pins.length?`<details class="dg" data-d="pin"${tClosed.has("pin")?"":" open"}><summary class="day"><span>置顶</span><span>${pins.length} 件</span></summary>`+pins.map(t=>row(t,false)).join("")+`</details>`:"";
+  $("tList").innerHTML=pinHtml+(near.length?nearHtml:pins.length?"":`<div class="day"><span>${later.length?"7天内没有要做的事":"没有要做的事"}</span></div>`);
   $("lList").innerHTML=later.map(row).join("");$("laterBox").hidden=!later.length;
   $("dList").innerHTML=done.map(row).join("");$("doneBox").hidden=!done.length;$("doneSum").textContent=`已完成 ${done.length} 件`;
-  $("openSum").textContent=`近期（7天内） ${near.length} 件`;
+  $("openSum").textContent=`近期（7天内） ${near.length+pins.length} 件`;
   $("laterSum").textContent=`以后（7天后） ${later.length} 件`;
   $("todoSum").textContent=tq?`找到 ${vis.length} 件（没做 ${open.length}，已完成 ${done.length}）`:open.length?`还有 ${open.length} 件没做`:"都做完了";
   if(tq){if(later.length)$("laterBox").open=true;if(done.length)$("doneBox").open=true}
 }
 $("tf").onsubmit=e=>{e.preventDefault();const text=$("tText").value.trim();if(!text){$("tErr").hidden=false;return}$("tErr").hidden=true;
   if(tEdit){const old=todos.find(x=>x.id===tEdit);
-    if(old){const n=Object.assign({},old,{text,cat:tCat,date:$("tDate").value||"",time:$("tTime").value||""});todos=todos.map(x=>x.id===n.id?n:x);tPut(n)}
+    if(old){const n=Object.assign({},old,{text,cat:tCat,date:$("tDate").value||"",time:$("tTime").value||"",pin:tPinOn,color:tCol});if(!n.color)delete n.color;todos=todos.map(x=>x.id===n.id?n:x);tPut(n)}
     tEnd();tRender();return}
-  const t={id:newId(),text,cat:tCat,date:$("tDate").value||"",time:$("tTime").value||"",done:false,at:new Date().toISOString(),doneAt:""};
+  const t={id:newId(),text,cat:tCat,pin:tPinOn,...(tCol?{color:tCol}:{}),date:$("tDate").value||"",time:$("tTime").value||"",done:false,at:new Date().toISOString(),doneAt:""};
   todos.push(t);tPut(t);$("tText").value="";tGrow();tDefaults();tRender()};
 /* 类别：工作 / 生活 / 其他 */
 const TCAT=["工作","生活","其他"];
-let tCat="生活",tFil="全部";
+let tCat="生活",tFil="全部",tPinOn=false;
+/* 置顶：点一下切换，置顶的待办一直排在最上面 */
+function tPinR(){$("tPin").classList.toggle("on",tPinOn);$("tPin").setAttribute("aria-pressed",tPinOn?"true":"false")}
+$("tPin").onclick=()=>{tPinOn=!tPinOn;tPinR()};
+/* 底色：浅色、深色各五种，存成“浅黄”“深蓝”这样的名字 */
+const TCOL=[["浅黄","ly"],["深黄","dy"],["浅蓝","lb"],["深蓝","db"],["浅绿","lg"],["深绿","dg"],["浅粉","lp"],["深粉","dp"],["浅紫","lv"],["深紫","dv"]];
+const TCOLN=TCOL.map(c=>c[0]);
+const tcCls=n=>{const c=TCOL.find(x=>x[0]===n);return c?" tcd tc-"+c[1]+(c[1][0]==="d"?" dk":""):""};
+let tCol="";
+function tColR(){$("tCol").innerHTML=`<button type="button" data-col=""${tCol?"":' class="on"'} aria-pressed="${tCol?"false":"true"}">无</button>`+TCOL.map(([n,k])=>`<button type="button" class="sw tc-${k}${tCol===n?" on":""}" data-col="${n}" aria-label="${n}" title="${n}" aria-pressed="${tCol===n?"true":"false"}"></button>`).join("")}
+$("tCol").onclick=e=>{const b=e.target.closest("button");if(b){tCol=b.dataset.col||"";tColR()}};
+tColR();
 const tClosed=new Set();
 function tcls(c){return c==="工作"?"cw":c==="生活"?"cl":"co"}
 function catChips(el,list,cur){el.innerHTML=list.map(c=>`<button type="button" class="${c==="全部"?"":tcls(c)} ${c===cur?"on":""}" data-c="${c}">${c}</button>`).join("")}
@@ -626,7 +678,7 @@ $("tText").oninput=tGrow;
 /* 点一条待办，内容跳到上面可以改 */
 let tEdit=null;
 function tStart(id){const t=todos.find(x=>x.id===id);if(!t)return;tEdit=id;
-  $("tText").value=t.text;tGrow();tCat=t.cat||"其他";tCatsR();$("tDate").value=t.date||"";$("tTime").value=t.time||"";$("tErr").hidden=true;
+  $("tText").value=t.text;tGrow();tCat=t.cat||"其他";tCatsR();tPinOn=!!t.pin;tPinR();tCol=TCOLN.includes(t.color)?t.color:"";tColR();$("tDate").value=t.date||"";$("tTime").value=t.time||"";$("tErr").hidden=true;
   $("tAdd").hidden=true;$("tSaveEdit").hidden=false;$("tCancel").hidden=false;$("tAdd").parentNode.classList.add("ed");$("tf").classList.add("editing");
   tRender();$("tf").scrollIntoView({behavior:"smooth",block:"start"})}
 function tEnd(){tEdit=null;$("tAdd").hidden=false;$("tSaveEdit").hidden=true;$("tCancel").hidden=true;$("tAdd").parentNode.classList.remove("ed");$("tf").classList.remove("editing");$("tText").value="";tGrow();tDefaults()}
@@ -641,10 +693,10 @@ function tClick(e){
   b.classList.add("arm");b.textContent="确定删除？";
   setTimeout(()=>{if(b.isConnected&&b.classList.contains("arm")){b.classList.remove("arm");b.textContent="删除"}},3000)}
 $("tList").onclick=tClick;
-$("tSearch").oninput=tRender;
+keepPos($("tSearch"),tRender);
 $("tList").addEventListener("toggle",e=>{const el=e.target;if(el.classList&&el.classList.contains("dg")){if(el.open)tClosed.delete(el.dataset.d);else tClosed.add(el.dataset.d)}},true);$("dList").onclick=tClick;$("lList").onclick=tClick;
 /* 默认填上今天的日期和现在的时间 */
-function tDefaults(){const n=new Date();$("tDate").value=iso(n);$("tTime").value=hm(n)}
+function tDefaults(){const n=new Date();$("tDate").value=iso(n);$("tTime").value=hm(n);tPinOn=false;tPinR();tCol="";tColR()}
 tDefaults();
 tRender();
 /* 备忘：一直留着的有用信息 */
@@ -657,7 +709,7 @@ $("mText").oninput=mGrow;
 function mCatsR(){catChips($("mCats"),TCAT,mCat);catChips($("mFilter"),["全部",...TCAT],mFil)}
 $("mCats").onclick=e=>{const b=e.target.closest("button");if(b){mCat=b.dataset.c;mCatsR()}};
 $("mFilter").onclick=e=>{const b=e.target.closest("button");if(b){mFil=b.dataset.c;mCatsR();mRender()}};
-$("mSearch").oninput=()=>mRender();
+keepPos($("mSearch"),()=>mRender());
 function mRender(){
   const q=$("mSearch").value.trim().toLowerCase();
   const list=memos.filter(m=>(mFil==="全部"||(m.cat||"其他")===mFil)&&(!q||String(m.text).toLowerCase().includes(q))).sort((a,b)=>(b.up||b.at||"").localeCompare(a.up||a.at||""));
@@ -714,6 +766,7 @@ $("sList").onclick=e=>{const it=e.target.closest(".item[data-id]");if(!it)return
   const d=r.date.split("-");ym=[+d[0],+d[1]-1];view("main");startEdit(r.id)};
 $("uses").onclick=e=>{const b=e.target.closest("button");if(b){use=b.dataset.u;uses()}};
 $("uFilter").onclick=e=>{const b=e.target.closest("button");if(b){uFil=b.dataset.u;render()}};
+keepPos($("lSearch"),render);
 setupIO("ioA",{name:"jizhang",head:["日期","时间","收支","分类","金额","店名","付款","备注","用途"],need:["日期","金额"],
   get:()=>[...data].sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||""))),
   row:r=>[r.date,r.time||"",r.type==="in"?"收入":"支出",r.cat,r.amt,r.shop||"",r.pay||"",r.memo||"",r.use||"家用"],
@@ -722,11 +775,11 @@ setupIO("ioA",{name:"jizhang",head:["日期","时间","收支","分类","金额"
     const type=g("收支")==="收入"?"in":"out";let cat=g("分类");if(!CAT[type].some(c=>c[0]===cat))cat="其他";
     return {date,time:normTime(g("时间")),type,cat,amt,shop:type==="out"?g("店名"):"",pay:type==="out"?npay(g("付款")):"",memo:g("备注"),use:g("用途")==="生意"?"生意":"家用"}},
   set:v=>{data=v;lsSave();render()},put:r=>col?col.doc(r.id).set(r):null});
-setupIO("ioT",{name:"daiban",head:["内容","类别","日期","时间","完成","完成时间","创建时间"],need:["内容"],
-  get:()=>todos,row:t=>[t.text,t.cat||"其他",t.date||"",t.time||"",t.done?"是":"否",t.doneAt||"",t.at||""],
+setupIO("ioT",{name:"daiban",head:["内容","类别","日期","时间","完成","完成时间","创建时间","置顶","颜色"],need:["内容"],
+  get:()=>todos,row:t=>[t.text,t.cat||"其他",t.date||"",t.time||"",t.done?"是":"否",t.doneAt||"",t.at||"",t.pin?"是":"否",t.color||""],
   key:t=>[t.text,t.date||"",t.time||""].join("|"),
   parse:g=>{const text=g("内容");if(!text)return null;let cat=g("类别");if(!TCAT.includes(cat))cat="其他";const done=g("完成")==="是";
-    return {text,cat,date:normDate(g("日期")),time:normTime(g("时间")),done,doneAt:done?(g("完成时间")||new Date().toISOString()):"",at:g("创建时间")||new Date().toISOString()}},
+    return {text,cat,date:normDate(g("日期")),time:normTime(g("时间")),done,doneAt:done?(g("完成时间")||new Date().toISOString()):"",at:g("创建时间")||new Date().toISOString(),pin:g("置顶")==="是",...(TCOLN.includes(g("颜色"))?{color:g("颜色")}:{})}},
   set:v=>{todos=v;tSave();tRender()},put:t=>tcol?tcol.doc(t.id).set(t):null});
 setupIO("ioM",{name:"beiwang",head:["内容","类别","创建时间","修改时间"],need:["内容"],
   get:()=>memos,row:m=>[m.text,m.cat||"其他",m.at||"",m.up||""],key:m=>m.text,
@@ -773,8 +826,8 @@ const fStr=v=>v==null?"":String(v);
 const FCLEAN={
   records:r=>{const type=r.type==="in"?"in":r.type==="out"?"out":"",date=normDate(r.date),amt=Math.round(+r.amt);if(!type||!date||!(amt>0))return null;
     let c=fStr(r.cat);if(!CAT[type].some(x=>x[0]===c))c="其他";
-    return {id:fStr(r.id),date,type,cat:c,amt,memo:fStr(r.memo),shop:type==="out"?fStr(r.shop):"",pay:type==="out"?npay(fStr(r.pay)):"",use:r.use==="生意"?"生意":"家用",time:normTime(r.time)}},
-  todos:t=>{const text=fStr(t.text);if(!text)return null;return {id:fStr(t.id),text,cat:TCAT.includes(t.cat)?t.cat:"其他",date:normDate(t.date),time:normTime(t.time),done:!!t.done,at:fStr(t.at),doneAt:fStr(t.doneAt)}},
+    return {id:fStr(r.id),date,type,cat:c,amt,memo:fStr(r.memo),shop:type==="out"?fStr(r.shop):"",pay:type==="out"?npay(fStr(r.pay)):"",use:r.use==="生意"?"生意":"家用",time:normTime(r.time),...(r.pair?{pair:fStr(r.pair)}:{})}},
+  todos:t=>{const text=fStr(t.text);if(!text)return null;return {id:fStr(t.id),text,cat:TCAT.includes(t.cat)?t.cat:"其他",date:normDate(t.date),time:normTime(t.time),done:!!t.done,at:fStr(t.at),doneAt:fStr(t.doneAt),...(t.pin?{pin:true}:{}),...(TCOLN.includes(t.color)?{color:t.color}:{})}},
   memos:m=>{const text=fStr(m.text);if(!text)return null;return {id:fStr(m.id),text,cat:TCAT.includes(m.cat)?m.cat:"其他",at:fStr(m.at),up:fStr(m.up)}}};
 const FSET={records:{get:()=>data,set:v=>{data=v;lsSave();render()},put:r=>col&&col.doc(r.id).set(r)},
   todos:{get:()=>todos,set:v=>{todos=v;tSave();tRender()},put:t=>tcol&&tcol.doc(t.id).set(t)},
