@@ -34,6 +34,10 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC",system-
 .legend span{white-space:nowrap;flex:none}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
 .card{background:var(--card);border-radius:16px;padding:16px;margin-top:-10px;position:relative;border:1px solid var(--line)}
+/* 输入区收起时的那一条，和展开后底下的“收起” */
+.fold{display:flex;width:100%;align-items:center;justify-content:space-between;font:600 16px/1.4 inherit;font-family:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.fold span{font-size:13px;font-weight:400;color:var(--mute)}
+.fclose{display:block;margin:12px auto 0;background:none;border:0;color:var(--mute);font:14px/1.4 inherit;font-family:inherit;padding:6px 14px;cursor:pointer}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:10px;padding:3px;border:1px solid var(--line)}
 .seg button{border:0;background:none;padding:9px;border-radius:8px;font:500 15px inherit;font-family:inherit;color:var(--mute);cursor:pointer}
 .seg button.on{background:var(--ink);color:var(--bg)}
@@ -255,7 +259,8 @@ textarea.tin{resize:none;overflow:hidden;line-height:1.5;display:block;min-heigh
   </header>
 
   <div class="pad">
-    <form class="card" id="f">
+    <button type="button" class="card fold" id="aOpen" data-fold="a" data-open="1">＋ 记一笔<span>点这里展开 ▾</span></button>
+    <form class="card" id="f" hidden>
       <div class="segrow"><div class="seg"><button type="button" id="tOut" class="on">支出</button><button type="button" id="tIn">收入</button></div><button type="button" class="qbtn" id="qBtn">查询</button></div>
       <label class="amt"><span>¥</span><input id="amt" inputmode="numeric" placeholder="0" autocomplete="off" aria-label="金额"></label>
       <div class="chips" id="chips"></div>
@@ -266,6 +271,7 @@ textarea.tin{resize:none;overflow:hidden;line-height:1.5;display:block;min-heigh
       <div class="row2"><input id="memo" placeholder="备注" aria-label="备注"><input id="date" type="date" aria-label="日期"><input id="time" type="time" aria-label="时间"></div>
       <div class="err" id="err" hidden>请输入金额</div>
       <div class="btnrow"><button class="save" id="saveBtn">记一笔</button><button type="button" class="cancel" id="saveNew" hidden>另记一笔</button><button type="button" class="cancel" id="cancelEdit" hidden>取消</button></div>
+      <button type="button" class="fclose" data-fold="a">收起 ▴</button>
     </form>
 
     <h2>明细 <span class="lcnt" id="lCount"></span></h2>
@@ -360,12 +366,14 @@ textarea.tin{resize:none;overflow:hidden;line-height:1.5;display:block;min-heigh
  <div id="todo" hidden>
   <header class="top pad"><h1 class="th">待办</h1><div class="lab" id="todoSum">还没有待办</div></header>
   <div class="pad">
-   <form class="card" id="tf">
+   <button type="button" class="card fold" id="tOpen" data-fold="t" data-open="1">＋ 添加待办<span>点这里展开 ▾</span></button>
+   <form class="card" id="tf" hidden>
     <div class="chips topc"><span id="tCats" style="display:contents"></span><button type="button" id="tPin" class="cp">置顶</button></div>
     <div class="pays tcol" id="tCol"></div>
     <textarea id="tText" class="tin" rows="1" placeholder="要做什么，或者记一句…（可以换行）" aria-label="内容"></textarea>
     <div class="trow"><input id="tDate" type="date" aria-label="日期（可不填）"><input id="tTime" type="time" aria-label="时间（可不填）"><button class="save inc tadd" id="tAdd">添加</button><button class="save inc tadd" id="tSaveEdit" hidden>保存</button><button type="button" class="cancel tc" id="tCancel" hidden>取消</button></div>
     <div class="err" id="tErr" hidden>请先写点内容</div>
+    <button type="button" class="fclose" data-fold="t">收起 ▴</button>
    </form>
    <input id="tSearch" class="tin msearch" placeholder="搜索待办（输入一个字也行）" aria-label="搜索待办" autocomplete="off">
    <div class="chips sm" id="tFilter"></div>
@@ -379,13 +387,15 @@ textarea.tin{resize:none;overflow:hidden;line-height:1.5;display:block;min-heigh
  <div id="memoPage" hidden>
   <header class="top pad"><h1 class="th">备忘</h1><div class="lab" id="memoSum">长期留着的有用信息</div></header>
   <div class="pad">
-   <form class="card" id="mf">
+   <button type="button" class="card fold" id="mOpen" data-fold="m" data-open="1">＋ 写备忘<span>点这里展开 ▾</span></button>
+   <form class="card" id="mf" hidden>
     <div class="chips topc" id="mCats"></div>
     <div class="pays tcol" id="mCol"></div>
     <textarea id="mText" class="tin" rows="2" placeholder="记点有用的东西…（可以换行）" aria-label="备忘内容"></textarea>
     <div style="height:12px"></div>
     <div class="btnrow"><button class="save inc" id="mAdd">保存</button><button type="button" class="cancel" id="mCancel" hidden>取消</button></div>
     <div class="err" id="mErr" hidden>请先写点内容</div>
+    <button type="button" class="fclose" data-fold="m">收起 ▴</button>
    </form>
    <input id="mSearch" class="tin msearch" placeholder="搜索备忘" aria-label="搜索备忘" autocomplete="off">
    <div class="chips sm" id="mFilter"></div>
@@ -474,7 +484,7 @@ $("next").onclick=()=>{ym=ym[1]<11?[ym[0],ym[1]+1]:[ym[0]+1,0];render()};
 /* 删除要点两下：第一下变成“确定删除？”，3秒内再点才删 */
 /* 点明细里的一条，内容跳到上面可以改 */
 let editId=null;
-function startEdit(id){const r=data.find(x=>x.id===id);if(!r)return;
+function startEdit(id){const r=data.find(x=>x.id===id);if(!r)return;fold("a",true);
   setType(r.type==="in"?"in":"out");editId=id;cat=r.cat;chips();
   $("amt").value=r.amt;$("shop").value=r.shop||"";if(r.pay)pay=r.pay;pays();
   use=r.use||"家用";uses();$("memo").value=r.memo||"";$("date").value=r.date;$("time").value=r.time||"";timeEdited=true;
@@ -530,6 +540,10 @@ function remove(id){lsSave();if(col)col.doc(id).delete().catch(()=>setNote("删�
 /* 设置页：导出 / 导入 CSV */
 /* 搜索时页面不变短，画面停在原来的位置，不会跳回顶部 */
 var posLock=null;
+/* 输入区平时收着，点一下展开；改记录时自动展开 */
+var FOLD={a:["f","aOpen"],t:["tf","tOpen"],m:["mf","mOpen"]};
+function fold(k,open){const[f,b]=FOLD[k];$(f).hidden=!open;$(b).hidden=open}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-fold]");if(b)fold(b.dataset.fold,b.dataset.open==="1")});
 function keepPos(inp,fn){inp.oninput=()=>{const y=window.scrollY,q=inp.value.trim();
   if(q&&posLock!==inp){document.body.style.minHeight=document.documentElement.scrollHeight+"px";posLock=inp}
   fn();
@@ -684,7 +698,7 @@ function tGrow(){const t=$("tText");t.style.height="auto";t.style.height=t.scrol
 $("tText").oninput=tGrow;
 /* 点一条待办，内容跳到上面可以改 */
 let tEdit=null;
-function tStart(id){const t=todos.find(x=>x.id===id);if(!t)return;tEdit=id;
+function tStart(id){const t=todos.find(x=>x.id===id);if(!t)return;tEdit=id;fold("t",true);
   $("tText").value=t.text;tGrow();tCat=t.cat||"其他";tCatsR();tPinOn=!!t.pin;tPinR();tCol=TCOLN.includes(t.color)?t.color:"";tColR();$("tDate").value=t.date||"";$("tTime").value=t.time||"";$("tErr").hidden=true;
   $("tAdd").hidden=true;$("tSaveEdit").hidden=false;$("tCancel").hidden=false;$("tAdd").parentNode.classList.add("ed");$("tf").classList.add("editing");
   tRender();$("tf").scrollIntoView({behavior:"smooth",block:"start"})}
@@ -736,7 +750,7 @@ $("mf").onsubmit=e=>{e.preventDefault();const text=$("mText").value.trim();if(!t
   const m={id:newId(),text,cat:mCat,at:now,up:now,...(mCol?{color:mCol}:{})};memos.push(m);mPut(m);mEnd();mRender()};
 $("mList").onclick=e=>{const b=e.target.closest("[data-mdel]");
   if(!b){const it=e.target.closest(".mitem[data-mid]");if(!it)return;const m=memos.find(x=>x.id===it.dataset.mid);if(!m)return;
-    mEdit=m.id;$("mText").value=m.text;mGrow();mCat=m.cat||"其他";mCatsR();mCol=TCOLN.includes(m.color)?m.color:"";mColR();$("mCancel").hidden=false;$("mf").classList.add("editing");mRender();$("mf").scrollIntoView({behavior:"smooth",block:"start"});return}
+    fold("m",true);mEdit=m.id;$("mText").value=m.text;mGrow();mCat=m.cat||"其他";mCatsR();mCol=TCOLN.includes(m.color)?m.color:"";mColR();$("mCancel").hidden=false;$("mf").classList.add("editing");mRender();$("mf").scrollIntoView({behavior:"smooth",block:"start"});return}
   if(b.classList.contains("arm")){const id=b.dataset.mdel;memos=memos.filter(x=>x.id!==id);mSave();if(mcol)mcol.doc(id).delete().catch(()=>{});if(mEdit===id)mEnd();mRender();return}
   document.querySelectorAll(".tdel.arm").forEach(x=>{x.classList.remove("arm");x.textContent="删除"});
   b.classList.add("arm");b.textContent="确定删除？";
