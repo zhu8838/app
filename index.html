@@ -231,6 +231,12 @@ textarea.tin{resize:none;overflow:hidden;line-height:1.5;display:block;min-heigh
 .titem.dk .tag{background:rgba(255,255,255,.24)!important;color:#fff!important}
 .titem.dk .chk{border-color:#fff}
 .titem.dk .tdel:not(.arm){color:#fff;border-color:rgba(255,255,255,.6)}
+/* 备忘底色，跟待办一样 */
+.mitem.tcd{padding:12px 10px;border-radius:12px;border-bottom:0;margin:6px 0}
+.mitem.tcd.sel{outline:2px solid var(--out);outline-offset:-2px}
+.mitem.dk p,.mitem.dk .mtop small{color:#fff}
+.mitem.dk .tag{background:rgba(255,255,255,.24)!important;color:#fff!important}
+.mitem.dk .tdel:not(.arm){color:#fff;border-color:rgba(255,255,255,.6)}
 </style>
 
 <div class="wrap">
@@ -375,6 +381,7 @@ textarea.tin{resize:none;overflow:hidden;line-height:1.5;display:block;min-heigh
   <div class="pad">
    <form class="card" id="mf">
     <div class="chips topc" id="mCats"></div>
+    <div class="pays tcol" id="mCol"></div>
     <textarea id="mText" class="tin" rows="2" placeholder="记点有用的东西…（可以换行）" aria-label="备忘内容"></textarea>
     <div style="height:12px"></div>
     <div class="btnrow"><button class="save inc" id="mAdd">保存</button><button type="button" class="cancel" id="mCancel" hidden>取消</button></div>
@@ -708,23 +715,28 @@ function mGrow(){const t=$("mText");t.style.height="auto";t.style.height=t.scrol
 $("mText").oninput=mGrow;
 function mCatsR(){catChips($("mCats"),TCAT,mCat);catChips($("mFilter"),["全部",...TCAT],mFil)}
 $("mCats").onclick=e=>{const b=e.target.closest("button");if(b){mCat=b.dataset.c;mCatsR()}};
+/* 备忘底色：跟待办同样的浅色、深色各五种 */
+let mCol="";
+function mColR(){$("mCol").innerHTML=`<button type="button" data-col=""${mCol?"":' class="on"'} aria-pressed="${mCol?"false":"true"}">无</button>`+TCOL.map(([n,k])=>`<button type="button" class="sw tc-${k}${mCol===n?" on":""}" data-col="${n}" aria-label="${n}" title="${n}" aria-pressed="${mCol===n?"true":"false"}"></button>`).join("")}
+$("mCol").onclick=e=>{const b=e.target.closest("button");if(b){mCol=b.dataset.col||"";mColR()}};
+mColR();
 $("mFilter").onclick=e=>{const b=e.target.closest("button");if(b){mFil=b.dataset.c;mCatsR();mRender()}};
 keepPos($("mSearch"),()=>mRender());
 function mRender(){
   const q=$("mSearch").value.trim().toLowerCase();
   const list=memos.filter(m=>(mFil==="全部"||(m.cat||"其他")===mFil)&&(!q||String(m.text).toLowerCase().includes(q))).sort((a,b)=>(b.up||b.at||"").localeCompare(a.up||a.at||""));
-  $("mList").innerHTML=list.length?list.map(m=>`<div class="mitem${m.id===mEdit?" sel":""}" data-mid="${esc(m.id)}"><div class="mtop"><span class="tag ${tcls(m.cat||"其他")}">${esc(m.cat||"其他")}</span><small>${esc(fmtDone(m.up||m.at))}</small><button type="button" class="tdel" data-mdel="${esc(m.id)}">删除</button></div><p>${esc(m.text)}</p></div>`).join(""):`<div class="day"><span>${memos.length?"没有找到":"还没有备忘"}</span></div>`;
+  $("mList").innerHTML=list.length?list.map(m=>`<div class="mitem${tcCls(m.color)}${m.id===mEdit?" sel":""}" data-mid="${esc(m.id)}"><div class="mtop"><span class="tag ${tcls(m.cat||"其他")}">${esc(m.cat||"其他")}</span><small>${esc(fmtDone(m.up||m.at))}</small><button type="button" class="tdel" data-mdel="${esc(m.id)}">删除</button></div><p>${esc(m.text)}</p></div>`).join(""):`<div class="day"><span>${memos.length?"没有找到":"还没有备忘"}</span></div>`;
   $("memoSum").textContent=memos.length?`共 ${memos.length} 条`:"长期留着的有用信息";
 }
-function mEnd(){mEdit=null;$("mText").value="";mGrow();$("mCancel").hidden=true;$("mf").classList.remove("editing")}
+function mEnd(){mEdit=null;$("mText").value="";mGrow();mCol="";mColR();$("mCancel").hidden=true;$("mf").classList.remove("editing")}
 $("mCancel").onclick=()=>{mEnd();mRender()};
 $("mf").onsubmit=e=>{e.preventDefault();const text=$("mText").value.trim();if(!text){$("mErr").hidden=false;return}$("mErr").hidden=true;
   const now=new Date().toISOString();
-  if(mEdit){const old=memos.find(x=>x.id===mEdit);if(old){const n=Object.assign({},old,{text,cat:mCat,up:now});memos=memos.map(x=>x.id===n.id?n:x);mPut(n)}mEnd();mRender();return}
-  const m={id:newId(),text,cat:mCat,at:now,up:now};memos.push(m);mPut(m);mEnd();mRender()};
+  if(mEdit){const old=memos.find(x=>x.id===mEdit);if(old){const n=Object.assign({},old,{text,cat:mCat,up:now,color:mCol});if(!n.color)delete n.color;memos=memos.map(x=>x.id===n.id?n:x);mPut(n)}mEnd();mRender();return}
+  const m={id:newId(),text,cat:mCat,at:now,up:now,...(mCol?{color:mCol}:{})};memos.push(m);mPut(m);mEnd();mRender()};
 $("mList").onclick=e=>{const b=e.target.closest("[data-mdel]");
   if(!b){const it=e.target.closest(".mitem[data-mid]");if(!it)return;const m=memos.find(x=>x.id===it.dataset.mid);if(!m)return;
-    mEdit=m.id;$("mText").value=m.text;mGrow();mCat=m.cat||"其他";mCatsR();$("mCancel").hidden=false;$("mf").classList.add("editing");mRender();$("mf").scrollIntoView({behavior:"smooth",block:"start"});return}
+    mEdit=m.id;$("mText").value=m.text;mGrow();mCat=m.cat||"其他";mCatsR();mCol=TCOLN.includes(m.color)?m.color:"";mColR();$("mCancel").hidden=false;$("mf").classList.add("editing");mRender();$("mf").scrollIntoView({behavior:"smooth",block:"start"});return}
   if(b.classList.contains("arm")){const id=b.dataset.mdel;memos=memos.filter(x=>x.id!==id);mSave();if(mcol)mcol.doc(id).delete().catch(()=>{});if(mEdit===id)mEnd();mRender();return}
   document.querySelectorAll(".tdel.arm").forEach(x=>{x.classList.remove("arm");x.textContent="删除"});
   b.classList.add("arm");b.textContent="确定删除？";
@@ -781,10 +793,10 @@ setupIO("ioT",{name:"daiban",head:["内容","类别","日期","时间","完成",
   parse:g=>{const text=g("内容");if(!text)return null;let cat=g("类别");if(!TCAT.includes(cat))cat="其他";const done=g("完成")==="是";
     return {text,cat,date:normDate(g("日期")),time:normTime(g("时间")),done,doneAt:done?(g("完成时间")||new Date().toISOString()):"",at:g("创建时间")||new Date().toISOString(),pin:g("置顶")==="是",...(TCOLN.includes(g("颜色"))?{color:g("颜色")}:{})}},
   set:v=>{todos=v;tSave();tRender()},put:t=>tcol?tcol.doc(t.id).set(t):null});
-setupIO("ioM",{name:"beiwang",head:["内容","类别","创建时间","修改时间"],need:["内容"],
-  get:()=>memos,row:m=>[m.text,m.cat||"其他",m.at||"",m.up||""],key:m=>m.text,
+setupIO("ioM",{name:"beiwang",head:["内容","类别","创建时间","修改时间","颜色"],need:["内容"],
+  get:()=>memos,row:m=>[m.text,m.cat||"其他",m.at||"",m.up||"",m.color||""],key:m=>m.text,
   parse:g=>{const text=g("内容");if(!text)return null;let cat=g("类别");if(!TCAT.includes(cat))cat="其他";const now=new Date().toISOString();
-    return {text,cat,at:g("创建时间")||now,up:g("修改时间")||g("创建时间")||now}},
+    return {text,cat,at:g("创建时间")||now,up:g("修改时间")||g("创建时间")||now,...(TCOLN.includes(g("颜色"))?{color:g("颜色")}:{})}},
   set:v=>{memos=v;mSave();mRender()},put:m=>mcol?mcol.doc(m.id).set(m):null});
 /* 清空数据：先提醒备份，再点确定才删 */
 const CLR={a:{n:"记账",u:"条",get:()=>data,c:()=>col,set:()=>{endEdit();data=[];lsSave();render()}},
@@ -828,7 +840,7 @@ const FCLEAN={
     let c=fStr(r.cat);if(!CAT[type].some(x=>x[0]===c))c="其他";
     return {id:fStr(r.id),date,type,cat:c,amt,memo:fStr(r.memo),shop:type==="out"?fStr(r.shop):"",pay:type==="out"?npay(fStr(r.pay)):"",use:r.use==="生意"?"生意":"家用",time:normTime(r.time),...(r.pair?{pair:fStr(r.pair)}:{})}},
   todos:t=>{const text=fStr(t.text);if(!text)return null;return {id:fStr(t.id),text,cat:TCAT.includes(t.cat)?t.cat:"其他",date:normDate(t.date),time:normTime(t.time),done:!!t.done,at:fStr(t.at),doneAt:fStr(t.doneAt),...(t.pin?{pin:true}:{}),...(TCOLN.includes(t.color)?{color:t.color}:{})}},
-  memos:m=>{const text=fStr(m.text);if(!text)return null;return {id:fStr(m.id),text,cat:TCAT.includes(m.cat)?m.cat:"其他",at:fStr(m.at),up:fStr(m.up)}}};
+  memos:m=>{const text=fStr(m.text);if(!text)return null;return {id:fStr(m.id),text,cat:TCAT.includes(m.cat)?m.cat:"其他",at:fStr(m.at),up:fStr(m.up),...(TCOLN.includes(m.color)?{color:m.color}:{})}}};
 const FSET={records:{get:()=>data,set:v=>{data=v;lsSave();render()},put:r=>col&&col.doc(r.id).set(r)},
   todos:{get:()=>todos,set:v=>{todos=v;tSave();tRender()},put:t=>tcol&&tcol.doc(t.id).set(t)},
   memos:{get:()=>memos,set:v=>{memos=v;mSave();mRender()},put:m=>mcol&&mcol.doc(m.id).set(m)}};
