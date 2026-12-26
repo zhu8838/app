@@ -37,6 +37,23 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC",system-
 /* 输入区收起时的那一条，和展开后底下的“收起” */
 .fold{display:flex;width:100%;align-items:center;justify-content:space-between;font:600 16px/1.4 inherit;font-family:inherit;color:var(--ink);cursor:pointer;text-align:left}
 .fold span{font-size:13px;font-weight:400;color:var(--mute)}
+/* 定期待办 */
+#todo>header,#memoPage>header{position:relative}
+#memoPage.set>div.pad:not(#mSet){display:none}
+#memoPage:not(.set) #mSet{display:none}
+#mSet h2{margin-top:18px}
+.tgear{position:absolute;right:14px;top:calc(env(safe-area-inset-top,0px) + 16px);background:none;border:0;color:#fff;padding:8px;cursor:pointer;line-height:0}
+#todo.rep>div.pad:not(#rPage){display:none}
+#todo:not(.rep) #rPage{display:none}
+#rPage h2{margin-top:18px}
+.rnote{text-align:left!important;padding:2px 0 12px!important}
+#rf{margin-top:0}
+.rrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.rrow select,.rrow input{font-size:16px;font-family:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:42px}
+.rico{display:grid;place-items:center;font-size:18px;color:var(--mute)}
+.titem.dk .rico{color:#fff}
+.rmsg{font-size:14px;color:var(--in);margin-top:8px}
+.rback{background:none;border:0;color:var(--mute);font:15px/1.4 inherit;font-family:inherit;padding:10px 0;cursor:pointer;margin-top:10px}
 .fclose{display:block;margin:12px auto 0;background:none;border:0;color:var(--mute);font:14px/1.4 inherit;font-family:inherit;padding:6px 14px;cursor:pointer}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:10px;padding:3px;border:1px solid var(--line)}
 .seg button{border:0;background:none;padding:9px;border-radius:8px;font:500 15px inherit;font-family:inherit;color:var(--mute);cursor:pointer}
@@ -313,36 +330,15 @@ textarea.tin{resize:none;overflow:hidden;line-height:1.5;display:block;min-heigh
    <button type="button" class="act" id="ioASkip" hidden style="margin-top:8px">只导入新的</button>
   </div>
   <div class="box">
-   <h3>待办 导出 / 导入</h3>
-   <p>导入时编号一样的只覆盖有改动的，会先告诉你有几条，没有编号的会当成新的加进来，自动给一个新编号。</p>
-   <button type="button" class="act" id="ioTExp">导出待办</button>
-   <div class="msg" id="ioTExpMsg" hidden></div>
-   <label class="act file" style="margin-top:10px">导入待办 CSV<input type="file" id="ioTFile" accept=".csv,text/csv"></label>
-   <div class="msg" id="ioTMsg" hidden></div>
-   <button type="button" class="act go" id="ioTGo" hidden>导入</button>
-   <button type="button" class="act" id="ioTSkip" hidden style="margin-top:8px">只导入新的</button>
-  </div>
-  <div class="box">
-   <h3>备忘 导出 / 导入</h3>
-   <p>导入时编号一样的只覆盖有改动的，会先告诉你有几条，没有编号的会当成新的加进来，自动给一个新编号。</p>
-   <button type="button" class="act" id="ioMExp">导出备忘</button>
-   <div class="msg" id="ioMExpMsg" hidden></div>
-   <label class="act file" style="margin-top:10px">导入备忘 CSV<input type="file" id="ioMFile" accept=".csv,text/csv"></label>
-   <div class="msg" id="ioMMsg" hidden></div>
-   <button type="button" class="act go" id="ioMGo" hidden>导入</button>
-   <button type="button" class="act" id="ioMSkip" hidden style="margin-top:8px">只导入新的</button>
-  </div>
-  <div class="box">
-   <h3>清空数据</h3>
-   <p>选好要清空哪些。删掉后找不回来，清空前会提醒你先导出备份。预算设置不会动。</p>
-   <div class="chips sm" id="clrPick"><button type="button" data-k="a">记账</button><button type="button" data-k="t">待办</button><button type="button" data-k="m">备忘</button></div>
-   <button type="button" class="act" id="clrBtn" style="margin-top:12px">清空选中的数据</button>
-   <div id="clrAsk" hidden>
-    <div class="msg bad" id="clrWarn"></div>
-    <button type="button" class="act go" id="clrBak">先导出备份</button>
-    <div class="btnrow"><button type="button" class="cancel" id="clrNo">取消</button><button type="button" class="save" id="clrYes">确定清空</button></div>
+   <h3>清空记账</h3>
+   <p>把记账全部删掉。删掉后找不回来，清空前会提醒你先导出备份。预算设置不会动。</p>
+   <button type="button" class="act" id="clrABtn">清空记账</button>
+   <div id="clrAAsk" hidden>
+    <div class="msg bad" id="clrAWarn"></div>
+    <button type="button" class="act go" id="clrABak">先导出备份</button>
+    <div class="btnrow"><button type="button" class="cancel" id="clrANo">取消</button><button type="button" class="save" id="clrAYes">确定清空</button></div>
    </div>
-   <div class="msg" id="clrMsg" hidden></div>
+   <div class="msg" id="clrAMsg" hidden></div>
   </div>
   <div class="note"></div>
  </section>
@@ -364,7 +360,7 @@ textarea.tin{resize:none;overflow:hidden;line-height:1.5;display:block;min-heigh
  </section>
 
  <div id="todo" hidden>
-  <header class="top pad"><h1 class="th">待办</h1><div class="lab" id="todoSum">还没有待办</div></header>
+  <header class="top pad"><h1 class="th">待办</h1><div class="lab" id="todoSum">还没有待办</div><button type="button" class="tgear" id="tGear" aria-label="待办设置"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></header>
   <div class="pad">
    <button type="button" class="card fold" id="tOpen" data-fold="t" data-open="1">＋ 添加待办<span>点这里展开 ▾</span></button>
    <form class="card" id="tf" hidden>
@@ -382,10 +378,47 @@ textarea.tin{resize:none;overflow:hidden;line-height:1.5;display:block;min-heigh
    <details id="doneBox" hidden><summary id="doneSum">已完成</summary><div id="dList"></div></details>
    <div class="note">日期可不填；点左边的圈就算做完</div>
   </div>
+  <div class="pad" id="rPage">
+   <h2>定期待办</h2>
+   <div class="note rnote">每周、每月、每年都要做的事，在这里设一次就行。到期前两周内打开网页，会自动加进待办；同一次只加一条，做完或删掉的不会再加回来。选 31 号的话，小月按月底算。</div>
+   <form class="card" id="rf">
+    <div class="chips topc" id="rCats"></div>
+    <div class="pays tcol" id="rCol"></div>
+    <input id="rText" class="tin" placeholder="要做什么，比如：去医院复查" aria-label="定期待办内容" autocomplete="off">
+    <div class="chips sm" id="rFreq"></div>
+    <div class="rrow"><select id="rDow" aria-label="星期几"></select><select id="rMon" aria-label="几月"></select><select id="rDay" aria-label="几号"></select><input id="rTime" type="time" aria-label="时间（可不填）"></div>
+    <div class="btnrow"><button class="save inc" id="rAdd">保存</button><button type="button" class="cancel" id="rCancel" hidden>取消</button></div>
+    <div class="err" id="rErr" hidden>请先写点内容</div>
+    <div class="rmsg" id="rMsg" hidden></div>
+   </form>
+   <div id="rList"></div>
+   <div class="box">
+    <h3>待办 导出 / 导入</h3>
+    <p>导入时编号一样的只覆盖有改动的，会先告诉你有几条，没有编号的会当成新的加进来，自动给一个新编号。</p>
+    <button type="button" class="act" id="ioTExp">导出待办</button>
+    <div class="msg" id="ioTExpMsg" hidden></div>
+    <label class="act file" style="margin-top:10px">导入待办 CSV<input type="file" id="ioTFile" accept=".csv,text/csv"></label>
+    <div class="msg" id="ioTMsg" hidden></div>
+    <button type="button" class="act go" id="ioTGo" hidden>导入</button>
+    <button type="button" class="act" id="ioTSkip" hidden style="margin-top:8px">只导入新的</button>
+   </div>
+   <div class="box">
+    <h3>清空待办</h3>
+    <p>把待办全部删掉。删掉后找不回来，清空前会提醒你先导出备份。定期待办的设定不会动，以后到期的照样会加进来。</p>
+    <button type="button" class="act" id="clrTBtn">清空待办</button>
+    <div id="clrTAsk" hidden>
+     <div class="msg bad" id="clrTWarn"></div>
+     <button type="button" class="act go" id="clrTBak">先导出备份</button>
+     <div class="btnrow"><button type="button" class="cancel" id="clrTNo">取消</button><button type="button" class="save" id="clrTYes">确定清空</button></div>
+    </div>
+    <div class="msg" id="clrTMsg" hidden></div>
+   </div>
+   <button type="button" class="rback" id="rBack">‹ 回到待办</button>
+  </div>
  </div>
 
  <div id="memoPage" hidden>
-  <header class="top pad"><h1 class="th">备忘</h1><div class="lab" id="memoSum">长期留着的有用信息</div></header>
+  <header class="top pad"><h1 class="th">备忘</h1><div class="lab" id="memoSum">长期留着的有用信息</div><button type="button" class="tgear" id="mGear" aria-label="备忘设置"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></header>
   <div class="pad">
    <button type="button" class="card fold" id="mOpen" data-fold="m" data-open="1">＋ 写备忘<span>点这里展开 ▾</span></button>
    <form class="card" id="mf" hidden>
@@ -401,6 +434,31 @@ textarea.tin{resize:none;overflow:hidden;line-height:1.5;display:block;min-heigh
    <div class="chips sm" id="mFilter"></div>
    <div id="mList"></div>
    <div class="note">点一条可以修改；备忘一直留着，删除要点两下</div>
+  </div>
+  <div class="pad" id="mSet">
+   <h2>备忘设置</h2>
+   <div class="box">
+    <h3>备忘 导出 / 导入</h3>
+    <p>导入时编号一样的只覆盖有改动的，会先告诉你有几条，没有编号的会当成新的加进来，自动给一个新编号。</p>
+    <button type="button" class="act" id="ioMExp">导出备忘</button>
+    <div class="msg" id="ioMExpMsg" hidden></div>
+    <label class="act file" style="margin-top:10px">导入备忘 CSV<input type="file" id="ioMFile" accept=".csv,text/csv"></label>
+    <div class="msg" id="ioMMsg" hidden></div>
+    <button type="button" class="act go" id="ioMGo" hidden>导入</button>
+    <button type="button" class="act" id="ioMSkip" hidden style="margin-top:8px">只导入新的</button>
+   </div>
+   <div class="box">
+    <h3>清空备忘</h3>
+    <p>把备忘全部删掉。删掉后找不回来，清空前会提醒你先导出备份。</p>
+    <button type="button" class="act" id="clrMBtn">清空备忘</button>
+    <div id="clrMAsk" hidden>
+     <div class="msg bad" id="clrMWarn"></div>
+     <button type="button" class="act go" id="clrMBak">先导出备份</button>
+     <div class="btnrow"><button type="button" class="cancel" id="clrMNo">取消</button><button type="button" class="save" id="clrMYes">确定清空</button></div>
+    </div>
+    <div class="msg" id="clrMMsg" hidden></div>
+   </div>
+   <button type="button" class="rback" id="mBack">‹ 回到备忘</button>
   </div>
  </div>
 
@@ -518,8 +576,8 @@ function render(){
   const cats=Object.entries(by).sort((a,b)=>b[1]-a[1]);
   $("strip").innerHTML=cats.map(([c,v])=>`<i style="width:${v/so*100}%;background:${color("out",c)};border-right:2px solid var(--band)"></i>`).join("");
   $("legend").innerHTML=cats.length?cats.map(([c,v])=>`<span><i style="background:${color("out",c)}"></i>${c} ${v<1000?"0":(Math.floor(v/1000)/10).toFixed(1)}万</span>`).join(""):"<span>本月还没有支出</span>";
-  const lq=$("lSearch").value.trim().toLowerCase();
-  const lrows=rows.filter(r=>(uFil==="全部"||(r.use||"家用")===uFil)&&(!lq||[r.memo,r.shop,r.cat,r.pay,r.use||"家用",r.amt,yen(r.amt),r.date,r.type==="in"?"收入":"支出"].join(" ").toLowerCase().includes(lq)));
+  const lq=sk($("lSearch").value.trim());
+  const lrows=rows.filter(r=>(uFil==="全部"||(r.use||"家用")===uFil)&&(!lq||sk([r.memo,r.shop,r.cat,r.pay,r.use||"家用",r.amt,yen(r.amt),r.date,r.type==="in"?"收入":"支出"].join(" ")).includes(lq)));
   uFR();$("lCount").textContent=`${lrows.length} 笔`;
   if(uFil==="全部"&&!lq)$("uSum").hidden=true;
   else{const lo=lrows.filter(r=>r.type==="out").reduce((s,r)=>s+r.amt,0),li=lrows.filter(r=>r.type==="in").reduce((s,r)=>s+r.amt,0);
@@ -538,6 +596,8 @@ function setNote(t){$("note").textContent=t}
 function save(r){lsSave();if(col)col.doc(r.id).set(r).catch(e=>setNote(e&&e.code==="quota_exceeded"?"账号里存满了，这一笔先存在这台手机上":"这一笔暂时没存进账号，已先存在这台手机上"))}
 function remove(id){lsSave();if(col)col.doc(id).delete().catch(()=>setNote("删除暂时没同步到账号，稍后再试"))}
 /* 设置页：导出 / 导入 CSV */
+/* 搜索用：平假名和片假名、全角和半角、大小写都当成一样 */
+function sk(s){return String(s==null?"":s).normalize("NFKC").toLowerCase().replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96))}
 /* 搜索时页面不变短，画面停在原来的位置，不会跳回顶部 */
 var posLock=null;
 /* 输入区平时收着，点一下展开；改记录时自动展开 */
@@ -632,10 +692,10 @@ try{const v=JSON.parse(localStorage.getItem(LST)||"[]");if(Array.isArray(v))todo
 function tSave(){try{localStorage.setItem(LST,JSON.stringify(todos))}catch(e){}fTouch()}
 function tPut(t){tSave();if(tcol)tcol.doc(t.id).set(t).catch(()=>{})}
 $("tabA").onclick=()=>view("main");
-$("tabB").onclick=()=>{view("todo");tDefaults();tRender()};
+$("tabB").onclick=()=>{view("todo");$("todo").classList.remove("rep");tDefaults();if(rGate.size>=2)repRun();tRender()};
 function tRender(){
-  const tq=$("tSearch").value.trim().toLowerCase();
-  const vis=todos.filter(t=>(tFil==="全部"||(t.cat||"其他")===tFil)&&(!tq||String(t.text).toLowerCase().includes(tq)));
+  const tq=sk($("tSearch").value.trim());
+  const vis=todos.filter(t=>(tFil==="全部"||(t.cat||"其他")===tFil)&&(!tq||sk(t.text).includes(tq)));
   const open=vis.filter(t=>!t.done).sort((a,b)=>((a.date||"9999")+(a.time||"99:99")+(a.at||"")).localeCompare((b.date||"9999")+(b.time||"99:99")+(b.at||"")));
   const done=vis.filter(t=>t.done).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||(b.doneAt||"").localeCompare(a.doneAt||""));
   const t0=new Date();t0.setHours(0,0,0,0);
@@ -720,6 +780,66 @@ $("tList").addEventListener("toggle",e=>{const el=e.target;if(el.classList&&el.c
 function tDefaults(){const n=new Date();$("tDate").value=iso(n);$("tTime").value=hm(n);tPinOn=false;tPinR();tCol="";tColR()}
 tDefaults();
 tRender();
+/* 定期待办：每周、每月、每年。到期前两周内打开网页时自动加进待办；
+   每一次用固定的编号（r+规则编号+日期），再记下加到了哪一天，所以打开几次、几台设备都不会重复，删掉的也不会再加回来 */
+const LSR="jizhang-rep",RDAYS=13,RW="日一二三四五六";
+let reps=[],rcol=null,rEdit=null,rCat="生活",rFreq="m",rColor="";const rGate=new Set();
+try{const v=JSON.parse(localStorage.getItem(LSR)||"[]");if(Array.isArray(v))reps=v}catch(e){}
+function rSave(){try{localStorage.setItem(LSR,JSON.stringify(reps))}catch(e){}fTouch()}
+function rPut(r){rSave();if(rcol)rcol.doc(r.id).set(r).catch(()=>{})}
+/* 某天是不是这条的日子：31号在小月算月底，2月29号在平年算2月28号 */
+function repHit(r,d){if(r.freq==="w")return d.getDay()===+r.dow;
+  if(r.freq==="y"&&d.getMonth()!==(+r.mon||1)-1)return false;
+  return d.getDate()===Math.min(+r.day||1,new Date(d.getFullYear(),d.getMonth()+1,0).getDate())}
+function repDates(r,from,days){const out=[],d=new Date(from);d.setHours(0,0,0,0);for(let i=0;i<=days;i++){if(repHit(r,d))out.push(iso(d));d.setDate(d.getDate()+1)}return out}
+function repRun(now){const t0=now?new Date(now):new Date();let added=0;const have=new Set(todos.map(t=>t.id));
+  for(const r of reps){const ds=repDates(r,t0,RDAYS).filter(d=>!r.last||d>r.last);if(!ds.length)continue;
+    for(const d of ds){const id="r"+r.id+"-"+d.replace(/-/g,"");if(have.has(id))continue;
+      const t={id,text:r.text,cat:r.cat||"其他",date:d,time:r.time||"",done:false,at:new Date().toISOString(),doneAt:"",...(r.color?{color:r.color}:{})};
+      todos.push(t);have.add(id);if(tcol)tcol.doc(id).set(t).catch(()=>{});added++}
+    const n=Object.assign({},r,{last:ds[ds.length-1]});reps=reps.map(x=>x.id===r.id?n:x);rPut(n)}
+  if(added){tSave();tRender()}return added}
+function repReady(k){rGate.add(k);if(rGate.has("r")&&rGate.has("t"))later("rr",repRun)}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&rGate.size>=2)repRun()});
+const rDesc=r=>(r.freq==="w"?`每周${RW[+r.dow]}`:r.freq==="y"?`每年${+r.mon}月${+r.day}日`:`每月${+r.day}日`)+(r.time?" "+r.time:"");
+const rNext=r=>repDates(r,new Date(),400)[0]||"";
+$("rDow").innerHTML=[1,2,3,4,5,6,0].map(i=>`<option value="${i}">周${RW[i]}</option>`).join("");
+$("rMon").innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}月</option>`).join("");
+$("rDay").innerHTML=Array.from({length:31},(_,i)=>`<option value="${i+1}">${i+1}日</option>`).join("");
+function rWhenDefault(){const n=new Date();$("rDow").value=String(n.getDay());$("rMon").value=String(n.getMonth()+1);$("rDay").value=String(n.getDate());$("rTime").value=""}
+rWhenDefault();
+function rFormR(){catChips($("rCats"),TCAT,rCat);
+  $("rFreq").innerHTML=[["w","每周"],["m","每月"],["y","每年"]].map(([k,n])=>`<button type="button" data-f="${k}" class="${k===rFreq?"on":""}">${n}</button>`).join("");
+  $("rDow").hidden=rFreq!=="w";$("rMon").hidden=rFreq!=="y";$("rDay").hidden=rFreq==="w";
+  $("rCol").innerHTML=`<button type="button" data-col=""${rColor?"":' class="on"'}>无</button>`+TCOL.map(([n,k])=>`<button type="button" class="sw tc-${k}${rColor===n?" on":""}" data-col="${n}" aria-label="${n}" title="${n}"></button>`).join("")}
+function rRender(){const L=reps.slice().sort((a,b)=>(rNext(a)||"9").localeCompare(rNext(b)||"9"));
+  $("rList").innerHTML=L.length?L.map(r=>{const nx=rNext(r),p=nx?nx.split("-").map(Number):null;
+    return `<div class="titem${tcCls(r.color)}${r.id===rEdit?" sel":""}" data-rid="${esc(r.id)}"><span class="rico">↻</span><div><p><span class="tag ${tcls(r.cat||"其他")}">${esc(r.cat||"其他")}</span><span class="tdt">${esc(rDesc(r))}</span>${esc(r.text)}${p?`<span class="dat">（下次 ${p[1]}月${p[2]}日）</span>`:""}</p></div><button type="button" class="tdel" data-rdel="${esc(r.id)}">删除</button></div>`}).join(""):`<div class="day"><span>还没有定期待办</span></div>`}
+function rMsg(t){$("rMsg").textContent=t;$("rMsg").hidden=!t}
+function rOpen(on){$("todo").classList.toggle("rep",on);if(on){rMsg("");rFormR();rRender();window.scrollTo(0,0)}else tRender()}
+$("tGear").onclick=()=>rOpen(true);$("rBack").onclick=()=>rOpen(false);
+$("rCats").onclick=e=>{const b=e.target.closest("button");if(b){rCat=b.dataset.c;rFormR()}};
+$("rFreq").onclick=e=>{const b=e.target.closest("button");if(b){rFreq=b.dataset.f;rFormR()}};
+$("rCol").onclick=e=>{const b=e.target.closest("button");if(b){rColor=b.dataset.col||"";rFormR()}};
+function rStart(id){const r=reps.find(x=>x.id===id);if(!r)return;rEdit=id;$("rText").value=r.text;rCat=r.cat||"其他";rFreq=r.freq||"m";rColor=TCOLN.includes(r.color)?r.color:"";
+  $("rDow").value=String(r.dow!=null?r.dow:1);$("rMon").value=String(r.mon||1);$("rDay").value=String(r.day||1);$("rTime").value=r.time||"";
+  $("rCancel").hidden=false;$("rAdd").textContent="保存修改";rMsg("");rFormR();rRender();$("rf").scrollIntoView({behavior:"smooth",block:"start"})}
+function rEndEdit(){rEdit=null;$("rText").value="";rWhenDefault();$("rCancel").hidden=true;$("rAdd").textContent="保存";rColor="";rFormR()}
+$("rCancel").onclick=()=>{rEndEdit();rRender()};
+$("rf").onsubmit=e=>{e.preventDefault();const text=$("rText").value.trim();if(!text){$("rErr").hidden=false;return}$("rErr").hidden=true;
+  const v={text,cat:rCat,freq:rFreq,dow:+$("rDow").value,mon:+$("rMon").value,day:+$("rDay").value,time:$("rTime").value||"",...(rColor?{color:rColor}:{})};let r;
+  if(rEdit){const old=reps.find(x=>x.id===rEdit);if(!old){rEndEdit();rRender();return}
+    /* 只改了文字、类别、颜色或时间：已经加过的日子不再加；改了日子：按新的日子重新算 */
+    const same=old.freq===v.freq&&(v.freq==="w"?+old.dow===v.dow:+old.day===v.day&&(v.freq!=="y"||+old.mon===v.mon));
+    r=Object.assign({id:old.id,at:old.at||"",last:same?(old.last||""):""},v);reps=reps.map(x=>x.id===r.id?r:x)}
+  else{r=Object.assign({id:newId(),at:new Date().toISOString(),last:""},v);reps.push(r)}
+  rPut(r);rEndEdit();const n=repRun();rRender();rMsg(n?`已加进待办 ${n} 件（两周内到期的）`:"已保存，到期前两周内会自动加进待办")};
+$("rList").onclick=e=>{const b=e.target.closest("button[data-rdel]");
+  if(!b){const it=e.target.closest(".titem[data-rid]");if(it)rStart(it.dataset.rid);return}
+  if(b.classList.contains("arm")){const id=b.dataset.rdel;reps=reps.filter(x=>x.id!==id);rSave();if(rcol)rcol.doc(id).delete().catch(()=>{});if(rEdit===id)rEndEdit();rRender();rMsg("已删除这条定期待办，已经加进待办的不动");return}
+  $("rList").querySelectorAll("button.arm").forEach(x=>{x.classList.remove("arm");x.textContent="删除"});
+  b.classList.add("arm");b.textContent="确定删除？";
+  setTimeout(()=>{if(b.isConnected&&b.classList.contains("arm")){b.classList.remove("arm");b.textContent="删除"}},3000)};
 /* 备忘：一直留着的有用信息 */
 let memos=[],mcol=null,mEdit=null,mCat="生活",mFil="全部";const LSM="jizhang-memo";
 try{const v=JSON.parse(localStorage.getItem(LSM)||"[]");if(Array.isArray(v))memos=v}catch(e){}
@@ -737,8 +857,8 @@ mColR();
 $("mFilter").onclick=e=>{const b=e.target.closest("button");if(b){mFil=b.dataset.c;mCatsR();mRender()}};
 keepPos($("mSearch"),()=>mRender());
 function mRender(){
-  const q=$("mSearch").value.trim().toLowerCase();
-  const list=memos.filter(m=>(mFil==="全部"||(m.cat||"其他")===mFil)&&(!q||String(m.text).toLowerCase().includes(q))).sort((a,b)=>(b.up||b.at||"").localeCompare(a.up||a.at||""));
+  const q=sk($("mSearch").value.trim());
+  const list=memos.filter(m=>(mFil==="全部"||(m.cat||"其他")===mFil)&&(!q||sk(m.text).includes(q))).sort((a,b)=>(b.up||b.at||"").localeCompare(a.up||a.at||""));
   $("mList").innerHTML=list.length?list.map(m=>`<div class="mitem${tcCls(m.color)}${m.id===mEdit?" sel":""}" data-mid="${esc(m.id)}"><div class="mtop"><span class="tag ${tcls(m.cat||"其他")}">${esc(m.cat||"其他")}</span><small>${esc(fmtDone(m.up||m.at))}</small><button type="button" class="tdel" data-mdel="${esc(m.id)}">删除</button></div><p>${esc(m.text)}</p></div>`).join(""):`<div class="day"><span>${memos.length?"没有找到":"还没有备忘"}</span></div>`;
   $("memoSum").textContent=memos.length?`共 ${memos.length} 条`:"长期留着的有用信息";
 }
@@ -755,7 +875,9 @@ $("mList").onclick=e=>{const b=e.target.closest("[data-mdel]");
   document.querySelectorAll(".tdel.arm").forEach(x=>{x.classList.remove("arm");x.textContent="删除"});
   b.classList.add("arm");b.textContent="确定删除？";
   setTimeout(()=>{if(b.isConnected&&b.classList.contains("arm")){b.classList.remove("arm");b.textContent="删除"}},3000)};
-$("tabC").onclick=()=>{view("memo");mRender()};
+$("tabC").onclick=()=>{view("memo");$("memoPage").classList.remove("set");mRender()};
+$("mGear").onclick=()=>{$("memoPage").classList.add("set");window.scrollTo(0,0)};
+$("mBack").onclick=()=>{$("memoPage").classList.remove("set");mRender()};
 mCatsR();mRender();
 /* 查询页：按店名、日期、分类、付款、用途查 */
 let sCat="全部",sPay="全部",sUse="全部";
@@ -767,9 +889,9 @@ function sChips(){
   $("sPays").innerHTML=ps.map(p=>`<button type="button" class="${p===sPay?"on":""}" data-v="${esc(p)}">${esc(p)}</button>`).join("");
   $("sUses").innerHTML=["全部","家用","生意"].map(c=>`<button type="button" class="${c==="生意"?"cw":c==="家用"?"cl":""} ${c===sUse?"on":""}" data-v="${c}">${c}</button>`).join("")}
 function sRender(){sChips();
-  const kw=$("sShop").value.trim().toLowerCase(),f=$("sFrom").value,t=$("sTo").value;
+  const kw=sk($("sShop").value.trim()),f=$("sFrom").value,t=$("sTo").value;
   const rows=data.filter(r=>(sCat==="全部"||r.cat===sCat)&&(sPay==="全部"||r.pay===sPay)&&(sUse==="全部"||(r.use||"家用")===sUse)
-    &&(!kw||String(r.shop||"").toLowerCase().includes(kw))&&(!f||r.date>=f)&&(!t||r.date<=t));
+    &&(!kw||sk(r.shop).includes(kw))&&(!f||r.date>=f)&&(!t||r.date<=t));
   const so=rows.filter(r=>r.type==="out").reduce((s,r)=>s+r.amt,0),si=rows.filter(r=>r.type==="in").reduce((s,r)=>s+r.amt,0);
   $("sSum").textContent=rows.length?`共 ${rows.length} 笔　支出 ${yen(so)}`+(si?`　收入 ${yen(si)}`:""):"没有找到符合的记录";
   const gs={};rows.forEach(r=>(gs[r.date]=gs[r.date]||[]).push(r));const wk="日一二三四五六",cy=new Date().getFullYear();
@@ -816,23 +938,16 @@ setupIO("ioM",{name:"beiwang",head:["内容","类别","创建时间","修改时�
 const CLR={a:{n:"记账",u:"条",get:()=>data,c:()=>col,set:()=>{endEdit();data=[];lsSave();render()}},
   t:{n:"待办",u:"件",get:()=>todos,c:()=>tcol,set:()=>{if(tEdit)tEnd();todos=[];tSave();tRender()}},
   m:{n:"备忘",u:"条",get:()=>memos,c:()=>mcol,set:()=>{if(mEdit)mEnd();memos=[];mSave();mRender()}}};
-const clrSel=()=>[...$("clrPick").querySelectorAll("button.on")].map(b=>b.dataset.k);
-const clrHide=()=>{$("clrAsk").hidden=true;$("clrBtn").hidden=false};
-$("clrPick").onclick=e=>{const b=e.target.closest("button");if(!b)return;b.classList.toggle("on");clrHide();setMsg("clrMsg","")};
-$("clrBtn").onclick=()=>{const s=clrSel();if(!s.length){setMsg("clrMsg","先选要清空哪些",true);return}
-  const parts=s.map(k=>`${CLR[k].n} ${CLR[k].get().length} ${CLR[k].u}`);
-  $("clrWarn").textContent=`要清空：${parts.join("、")}。删掉后找不回来，建议先导出备份。`;
-  setMsg("clrMsg","");$("clrAsk").hidden=false;$("clrBtn").hidden=true};
-$("clrNo").onclick=()=>{clrHide();setMsg("clrMsg","已取消，没有删除")};
-$("clrBak").onclick=async()=>{const s=clrSel(),out=[];
-  for(const k of s){const p=k==="a"?"ioA":k==="t"?"ioT":"ioM";if(!CLR[k].get().length){out.push(`${CLR[k].n}没有记录`);continue}
-    await $(p+"Exp").onclick();out.push(`${CLR[k].n}：${$(p+"ExpMsg").textContent}`)}
-  setMsg("clrMsg",out.join("；"))};
-$("clrYes").onclick=async()=>{const s=clrSel();clrHide();let fail=0,tot=0;
-  for(const k of s){const c=CLR[k],ids=c.get().map(r=>r.id),cl=c.c();c.set();tot+=ids.length;
-    if(cl)for(let i=0;i<ids.length;i+=25){const rs=await Promise.allSettled(ids.slice(i,i+25).map(id=>cl.doc(id).delete()));fail+=rs.filter(x=>x.status==="rejected").length}}
-  $("clrPick").querySelectorAll("button.on").forEach(b=>b.classList.remove("on"));
-  setMsg("clrMsg",`已清空 ${tot} 条`+(fail?`，有 ${fail} 条账号里暂时没删掉，稍后再试`:""),!!fail)};
+/* 各页自己清空自己的：记账在设置里，待办、备忘在各自的齿轮里 */
+function setupClr(k){const X="clr"+k.toUpperCase(),c=CLR[k],ex=k==="a"?"ioA":k==="t"?"ioT":"ioM",hide=()=>{$(X+"Ask").hidden=true;$(X+"Btn").hidden=false};
+  $(X+"Btn").onclick=()=>{const n=c.get().length;if(!n){setMsg(X+"Msg",`${c.n}里没有记录`,true);return}
+    $(X+"Warn").textContent=`要清空${c.n} ${n} ${c.u}。删掉后找不回来，建议先导出备份。`;setMsg(X+"Msg","");$(X+"Ask").hidden=false;$(X+"Btn").hidden=true};
+  $(X+"No").onclick=()=>{hide();setMsg(X+"Msg","已取消，没有删除")};
+  $(X+"Bak").onclick=async()=>{await $(ex+"Exp").onclick();setMsg(X+"Msg",`${c.n}：${$(ex+"ExpMsg").textContent}`)};
+  $(X+"Yes").onclick=async()=>{hide();let fail=0;const ids=c.get().map(r=>r.id),cl=c.c();c.set();
+    if(cl)for(let i=0;i<ids.length;i+=25){const rs=await Promise.allSettled(ids.slice(i,i+25).map(id=>cl.doc(id).delete()));fail+=rs.filter(x=>x.status==="rejected").length}
+    setMsg(X+"Msg",`已清空${c.n} ${ids.length} ${c.u}`+(fail?`，有 ${fail} 条账号里暂时没删掉，稍后再试`:""),!!fail)}}
+["a","t","m"].forEach(setupClr);
 /* 数据文件：选一个文件，记账、待办、备忘、预算都写进去。
    电脑上直接打开网页（本机版，Chrome/Edge）时可以直接改这个文件，每次改动自动写进去；
    在 Claude 里打开（手机或电脑）时浏览器不让网页改文件，就用“打开数据文件”读入、“存进文件”另存。
@@ -854,15 +969,18 @@ const FCLEAN={
     let c=fStr(r.cat);if(!CAT[type].some(x=>x[0]===c))c="其他";
     return {id:fStr(r.id),date,type,cat:c,amt,memo:fStr(r.memo),shop:type==="out"?fStr(r.shop):"",pay:type==="out"?npay(fStr(r.pay)):"",use:r.use==="生意"?"生意":"家用",time:normTime(r.time),...(r.pair?{pair:fStr(r.pair)}:{})}},
   todos:t=>{const text=fStr(t.text);if(!text)return null;return {id:fStr(t.id),text,cat:TCAT.includes(t.cat)?t.cat:"其他",date:normDate(t.date),time:normTime(t.time),done:!!t.done,at:fStr(t.at),doneAt:fStr(t.doneAt),...(t.pin?{pin:true}:{}),...(TCOLN.includes(t.color)?{color:t.color}:{})}},
-  memos:m=>{const text=fStr(m.text);if(!text)return null;return {id:fStr(m.id),text,cat:TCAT.includes(m.cat)?m.cat:"其他",at:fStr(m.at),up:fStr(m.up),...(TCOLN.includes(m.color)?{color:m.color}:{})}}};
+  memos:m=>{const text=fStr(m.text);if(!text)return null;return {id:fStr(m.id),text,cat:TCAT.includes(m.cat)?m.cat:"其他",at:fStr(m.at),up:fStr(m.up),...(TCOLN.includes(m.color)?{color:m.color}:{})}},
+  reps:r=>{const text=fStr(r.text);if(!text)return null;const freq=["w","m","y"].includes(r.freq)?r.freq:"m",cl=(x,a,b,d)=>Math.min(b,Math.max(a,Math.round(+x)||d));
+    return {id:fStr(r.id),text,cat:TCAT.includes(r.cat)?r.cat:"其他",freq,dow:cl(r.dow,0,6,0),mon:cl(r.mon,1,12,1),day:cl(r.day,1,31,1),time:normTime(r.time),at:fStr(r.at),last:normDate(r.last),...(TCOLN.includes(r.color)?{color:r.color}:{})}}};
 const FSET={records:{get:()=>data,set:v=>{data=v;lsSave();render()},put:r=>col&&col.doc(r.id).set(r)},
   todos:{get:()=>todos,set:v=>{todos=v;tSave();tRender()},put:t=>tcol&&tcol.doc(t.id).set(t)},
-  memos:{get:()=>memos,set:v=>{memos=v;mSave();mRender()},put:m=>mcol&&mcol.doc(m.id).set(m)}};
+  memos:{get:()=>memos,set:v=>{memos=v;mSave();mRender()},put:m=>mcol&&mcol.doc(m.id).set(m)},
+  reps:{get:()=>reps,set:v=>{reps=v;rSave();rRender()},put:r=>rcol&&rcol.doc(r.id).set(r)}};
 const fList=(k,a)=>(Array.isArray(a)?a:[]).map(x=>x&&typeof x==="object"?FCLEAN[k](x):null).filter(x=>x&&x.id&&!(k==="records"&&x.id==="cfg")).sort((x,y)=>x.id<y.id?-1:x.id>y.id?1:0);
 function fHash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+"-"+s.length}
-function fBody(b,r,t,m){return {budget:Math.max(0,Math.round(+b)||0),records:fList("records",r),todos:fList("todos",t),memos:fList("memos",m)}}
-function fState(){const body=fBody(budget,data,todos,memos);return {sig:fHash(JSON.stringify(body)),text:JSON.stringify(Object.assign({app:"日常记账",ver:1,savedAt:new Date().toISOString()},body),null,1)}}
-const fSigOf=o=>fHash(JSON.stringify(fBody(o.budget,o.records,o.todos,o.memos)));
+function fBody(b,r,t,m,p){const o={budget:Math.max(0,Math.round(+b)||0),records:fList("records",r),todos:fList("todos",t),memos:fList("memos",m)};const pl=fList("reps",p);if(pl.length)o.reps=pl;return o}
+function fState(){const body=fBody(budget,data,todos,memos,reps);return {sig:fHash(JSON.stringify(body)),text:JSON.stringify(Object.assign({app:"日常记账",ver:1,savedAt:new Date().toISOString()},body),null,1)}}
+const fSigOf=o=>fHash(JSON.stringify(fBody(o.budget,o.records,o.todos,o.memos,o.reps)));
 function fParse(text){text=String(text||"").replace(/^﻿/,"");if(!text.trim())return {records:[],todos:[],memos:[]};
   let o;try{o=JSON.parse(text)}catch(e){return null}
   return o&&typeof o==="object"&&(Array.isArray(o.records)||Array.isArray(o.todos)||Array.isArray(o.memos))?o:null}
@@ -873,7 +991,7 @@ function fMerge(o){const n={records:0,todos:0,memos:0,add:0};
     if(ch.length){c.set([...m.values()]);n.add+=ch.length;ch.forEach(r=>{try{Promise.resolve(c.put(r)).catch(()=>{})}catch(e){}})}}
   if(o.budget!=null){const b=Math.max(0,Math.round(+o.budget)||0);if(b!==budget){budget=b;bSave();render();if(col)col.doc("cfg").set({budget}).catch(()=>{})}}
   return n}
-const fRep=(n,name)=>`已读入「${name}」：记账 ${n.records} 条、待办 ${n.todos} 件、备忘 ${n.memos} 条`+(n.add?`，其中 ${n.add} 条是新的或有改动，已加进来`:"，跟页面里的一样");
+const fRep=(n,name)=>`已读入「${name}」：记账 ${n.records} 条、待办 ${n.todos} 件、备忘 ${n.memos} 条`+(n.reps?`、定期待办 ${n.reps} 条`:"")+(n.add?`，其中 ${n.add} 条是新的或有改动，已加进来`:"，跟页面里的一样");
 const fDirty=()=>!!fMeta&&fState().sig!==fMeta.sig;
 function fTouch(){clearTimeout(fTm);fTm=setTimeout(fSync,500)}
 function fSync(){if(fMeta&&fMeta.mode==="direct"&&fh&&fReady&&!fNeed&&fDirty())fWrite();fUI()}
@@ -939,7 +1057,7 @@ lsLoad();chips();pays();uses();render();fInit();
   const timer=setTimeout(()=>setNote("暂时连不上账号，记录先存在这台手机上"),10000);
   let db=null,user=null,uid=null;
   try{db=await window.claude?.use?.("db");user=await window.claude?.use?.("user");uid=user?await user.id():null}catch(e){}
-  if(!db||!uid){clearTimeout(timer);setNote(window.claude?"没有登录，记录只存在这台手机上":"本机版，记录只存在这台设备上");return}
+  if(!db||!uid){rGate.add("r");repReady("t");clearTimeout(timer);setNote(window.claude?"没有登录，记录只存在这台手机上":"本机版，记录只存在这台设备上");return}
   col=db.collection("data/users/"+uid);
   tcol=db.collection("data/users/"+uid+"/lists/todo");
   let tfirst=true;
@@ -949,7 +1067,16 @@ lsLoad();chips();pays();uses();render();fInit();
       const lo=todos.filter(t=>t&&t.id&&!ids.has(t.id));
       (async()=>{for(const t of lo){try{await tcol.doc(t.id).set(t)}catch(e){}}})();
       remote.push(...lo)}
-    todos=remote;later("t",()=>{tSave();tRender()})},()=>{});
+    todos=remote;later("t",()=>{tSave();tRender()});if(!s.metadata.fromCache)repReady("t")},()=>repReady("t"));
+  rcol=db.collection("data/users/"+uid+"/lists/rep");
+  let rfirst=true;setTimeout(()=>{rGate.add("t");repReady("r")},8000);
+  rcol.onSnapshot(s=>{if(s.metadata.fromCache&&s.empty)return;
+    const remote=s.docs.map(d=>Object.assign({},d.data(),{id:d.id}));
+    if(!s.metadata.fromCache&&rfirst){rfirst=false;const ids=new Set(remote.map(r=>r.id));
+      const lo=reps.filter(r=>r&&r.id&&!ids.has(r.id));
+      (async()=>{for(const r of lo){try{await rcol.doc(r.id).set(r)}catch(e){}}})();
+      remote.push(...lo)}
+    reps=remote;rSave();if($("todo").classList.contains("rep"))later("rl",rRender);if(!s.metadata.fromCache)repReady("r")},()=>repReady("r"));
   mcol=db.collection("data/users/"+uid+"/lists/memo");
   let mfirst=true;
   mcol.onSnapshot(s=>{if(s.metadata.fromCache&&s.empty)return;
