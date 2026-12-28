@@ -380,7 +380,7 @@ textarea.tin{resize:none;overflow:hidden;line-height:1.5;display:block;min-heigh
   </div>
   <div class="pad" id="rPage">
    <h2>定期待办</h2>
-   <div class="note rnote">每周、每月、每年都要做的事，在这里设一次就行。到期前两周内打开网页，会自动加进待办；同一次只加一条，做完或删掉的不会再加回来。选 31 号的话，小月按月底算。</div>
+   <div class="note rnote">每天、每周、每月、每年都要做的事，在这里设一次就行。每周、每月、每年的到期前两周内打开网页，会自动加进待办；每天的只在当天打开时加当天那一条，没打开的日子不补；同一次只加一条，做完或删掉的不会再加回来。选 31 号的话，小月按月底算。</div>
    <form class="card" id="rf">
     <div class="chips topc" id="rCats"></div>
     <div class="pays tcol" id="rCol"></div>
@@ -788,12 +788,12 @@ try{const v=JSON.parse(localStorage.getItem(LSR)||"[]");if(Array.isArray(v))reps
 function rSave(){try{localStorage.setItem(LSR,JSON.stringify(reps))}catch(e){}fTouch()}
 function rPut(r){rSave();if(rcol)rcol.doc(r.id).set(r).catch(()=>{})}
 /* 某天是不是这条的日子：31号在小月算月底，2月29号在平年算2月28号 */
-function repHit(r,d){if(r.freq==="w")return d.getDay()===+r.dow;
+function repHit(r,d){if(r.freq==="d")return true;if(r.freq==="w")return d.getDay()===+r.dow;
   if(r.freq==="y"&&d.getMonth()!==(+r.mon||1)-1)return false;
   return d.getDate()===Math.min(+r.day||1,new Date(d.getFullYear(),d.getMonth()+1,0).getDate())}
 function repDates(r,from,days){const out=[],d=new Date(from);d.setHours(0,0,0,0);for(let i=0;i<=days;i++){if(repHit(r,d))out.push(iso(d));d.setDate(d.getDate()+1)}return out}
 function repRun(now){const t0=now?new Date(now):new Date();let added=0;const have=new Set(todos.map(t=>t.id));
-  for(const r of reps){const ds=repDates(r,t0,RDAYS).filter(d=>!r.last||d>r.last);if(!ds.length)continue;
+  for(const r of reps){const ds=repDates(r,t0,r.freq==="d"?0:RDAYS).filter(d=>!r.last||d>r.last);if(!ds.length)continue;
     for(const d of ds){const id="r"+r.id+"-"+d.replace(/-/g,"");if(have.has(id))continue;
       const t={id,text:r.text,cat:r.cat||"其他",date:d,time:r.time||"",done:false,at:new Date().toISOString(),doneAt:"",...(r.color?{color:r.color}:{})};
       todos.push(t);have.add(id);if(tcol)tcol.doc(id).set(t).catch(()=>{});added++}
@@ -801,7 +801,9 @@ function repRun(now){const t0=now?new Date(now):new Date();let added=0;const hav
   if(added){tSave();tRender()}return added}
 function repReady(k){rGate.add(k);if(rGate.has("r")&&rGate.has("t"))later("rr",repRun)}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&rGate.size>=2)repRun()});
-const rDesc=r=>(r.freq==="w"?`每周${RW[+r.dow]}`:r.freq==="y"?`每年${+r.mon}月${+r.day}日`:`每月${+r.day}日`)+(r.time?" "+r.time:"");
+/* 网页开着过了半夜，也会加上新一天的 */
+let repDay=iso(new Date());setInterval(()=>{const t=iso(new Date());if(t!==repDay){repDay=t;if(rGate.size>=2)repRun()}},60000);
+const rDesc=r=>(r.freq==="d"?"每天":r.freq==="w"?`每周${RW[+r.dow]}`:r.freq==="y"?`每年${+r.mon}月${+r.day}日`:`每月${+r.day}日`)+(r.time?" "+r.time:"");
 const rNext=r=>repDates(r,new Date(),400)[0]||"";
 $("rDow").innerHTML=[1,2,3,4,5,6,0].map(i=>`<option value="${i}">周${RW[i]}</option>`).join("");
 $("rMon").innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}月</option>`).join("");
@@ -809,8 +811,8 @@ $("rDay").innerHTML=Array.from({length:31},(_,i)=>`<option value="${i+1}">${i+1}
 function rWhenDefault(){const n=new Date();$("rDow").value=String(n.getDay());$("rMon").value=String(n.getMonth()+1);$("rDay").value=String(n.getDate());$("rTime").value=""}
 rWhenDefault();
 function rFormR(){catChips($("rCats"),TCAT,rCat);
-  $("rFreq").innerHTML=[["w","每周"],["m","每月"],["y","每年"]].map(([k,n])=>`<button type="button" data-f="${k}" class="${k===rFreq?"on":""}">${n}</button>`).join("");
-  $("rDow").hidden=rFreq!=="w";$("rMon").hidden=rFreq!=="y";$("rDay").hidden=rFreq==="w";
+  $("rFreq").innerHTML=[["d","每天"],["w","每周"],["m","每月"],["y","每年"]].map(([k,n])=>`<button type="button" data-f="${k}" class="${k===rFreq?"on":""}">${n}</button>`).join("");
+  $("rDow").hidden=rFreq!=="w";$("rMon").hidden=rFreq!=="y";$("rDay").hidden=rFreq==="w"||rFreq==="d";
   $("rCol").innerHTML=`<button type="button" data-col=""${rColor?"":' class="on"'}>无</button>`+TCOL.map(([n,k])=>`<button type="button" class="sw tc-${k}${rColor===n?" on":""}" data-col="${n}" aria-label="${n}" title="${n}"></button>`).join("")}
 function rRender(){const L=reps.slice().sort((a,b)=>(rNext(a)||"9").localeCompare(rNext(b)||"9"));
   $("rList").innerHTML=L.length?L.map(r=>{const nx=rNext(r),p=nx?nx.split("-").map(Number):null;
@@ -830,10 +832,10 @@ $("rf").onsubmit=e=>{e.preventDefault();const text=$("rText").value.trim();if(!t
   const v={text,cat:rCat,freq:rFreq,dow:+$("rDow").value,mon:+$("rMon").value,day:+$("rDay").value,time:$("rTime").value||"",...(rColor?{color:rColor}:{})};let r;
   if(rEdit){const old=reps.find(x=>x.id===rEdit);if(!old){rEndEdit();rRender();return}
     /* 只改了文字、类别、颜色或时间：已经加过的日子不再加；改了日子：按新的日子重新算 */
-    const same=old.freq===v.freq&&(v.freq==="w"?+old.dow===v.dow:+old.day===v.day&&(v.freq!=="y"||+old.mon===v.mon));
+    const same=old.freq===v.freq&&(v.freq==="d"||(v.freq==="w"?+old.dow===v.dow:+old.day===v.day&&(v.freq!=="y"||+old.mon===v.mon)));
     r=Object.assign({id:old.id,at:old.at||"",last:same?(old.last||""):""},v);reps=reps.map(x=>x.id===r.id?r:x)}
   else{r=Object.assign({id:newId(),at:new Date().toISOString(),last:""},v);reps.push(r)}
-  rPut(r);rEndEdit();const n=repRun();rRender();rMsg(n?`已加进待办 ${n} 件（两周内到期的）`:"已保存，到期前两周内会自动加进待办")};
+  rPut(r);rEndEdit();const n=repRun();rRender();rMsg(n?`已加进待办 ${n} 件`:v.freq==="d"?"已保存，每天打开时会加当天的":"已保存，到期前两周内会自动加进待办")};
 $("rList").onclick=e=>{const b=e.target.closest("button[data-rdel]");
   if(!b){const it=e.target.closest(".titem[data-rid]");if(it)rStart(it.dataset.rid);return}
   if(b.classList.contains("arm")){const id=b.dataset.rdel;reps=reps.filter(x=>x.id!==id);rSave();if(rcol)rcol.doc(id).delete().catch(()=>{});if(rEdit===id)rEndEdit();rRender();rMsg("已删除这条定期待办，已经加进待办的不动");return}
@@ -970,7 +972,7 @@ const FCLEAN={
     return {id:fStr(r.id),date,type,cat:c,amt,memo:fStr(r.memo),shop:type==="out"?fStr(r.shop):"",pay:type==="out"?npay(fStr(r.pay)):"",use:r.use==="生意"?"生意":"家用",time:normTime(r.time),...(r.pair?{pair:fStr(r.pair)}:{})}},
   todos:t=>{const text=fStr(t.text);if(!text)return null;return {id:fStr(t.id),text,cat:TCAT.includes(t.cat)?t.cat:"其他",date:normDate(t.date),time:normTime(t.time),done:!!t.done,at:fStr(t.at),doneAt:fStr(t.doneAt),...(t.pin?{pin:true}:{}),...(TCOLN.includes(t.color)?{color:t.color}:{})}},
   memos:m=>{const text=fStr(m.text);if(!text)return null;return {id:fStr(m.id),text,cat:TCAT.includes(m.cat)?m.cat:"其他",at:fStr(m.at),up:fStr(m.up),...(TCOLN.includes(m.color)?{color:m.color}:{})}},
-  reps:r=>{const text=fStr(r.text);if(!text)return null;const freq=["w","m","y"].includes(r.freq)?r.freq:"m",cl=(x,a,b,d)=>Math.min(b,Math.max(a,Math.round(+x)||d));
+  reps:r=>{const text=fStr(r.text);if(!text)return null;const freq=["d","w","m","y"].includes(r.freq)?r.freq:"m",cl=(x,a,b,d)=>Math.min(b,Math.max(a,Math.round(+x)||d));
     return {id:fStr(r.id),text,cat:TCAT.includes(r.cat)?r.cat:"其他",freq,dow:cl(r.dow,0,6,0),mon:cl(r.mon,1,12,1),day:cl(r.day,1,31,1),time:normTime(r.time),at:fStr(r.at),last:normDate(r.last),...(TCOLN.includes(r.color)?{color:r.color}:{})}}};
 const FSET={records:{get:()=>data,set:v=>{data=v;lsSave();render()},put:r=>col&&col.doc(r.id).set(r)},
   todos:{get:()=>todos,set:v=>{todos=v;tSave();tRender()},put:t=>tcol&&tcol.doc(t.id).set(t)},
